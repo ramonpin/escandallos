@@ -16,6 +16,7 @@ build:
 check:
     @echo "Verificando sintaxis de src/app.js..."
     @node --check src/app.js
+    @node --check src/horarios.js
     @echo "✓ Sintaxis de JavaScript válida."
 
 # Ejecuta la batería de tests unitarios y de integración

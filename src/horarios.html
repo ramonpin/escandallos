@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HorarioPro | Horarios semanales de empleados</title>
+    <!-- Tipografías con fuentes de respaldo del sistema para soporte offline total -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+    /* __COMPILED_CSS__ */
+    </style>
+    <style>
+    /* Hoja de impresión: una sola página A4 con la tabla del horario */
+    #printSheet { display: none; }
+    .ps-cell { border: 1px solid #000; padding: 4.5mm 2.5mm; white-space: nowrap; overflow: hidden; }
+    .ps-head { background: #e5e5e5; font-family: var(--font-sans); font-weight: 700; font-size: 10pt; }
+    .ps-sub { background: #f3f3f3; font-family: var(--font-sans); font-weight: 600; font-size: 9pt; text-align: center; }
+    .ps-table tbody tr:nth-child(even) { background: #fafafa; }
+    @page { size: A4 portrait; margin: 15mm; }
+    @media print {
+        html, body { overflow: visible !important; }
+        body { min-height: 0 !important; display: block !important; }
+        #printSheet {
+            display: block;
+            padding: 0 1px;
+            color: #000;
+            break-inside: avoid;
+            page-break-inside: avoid;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+    </style>
+</head>
+<body class="bg-[#121214] text-[#e6e1e5] font-sans min-h-screen flex flex-col selection:bg-[#4f378b] selection:text-[#eaddff]">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[#1e1b24] text-[#e6e1e5] sticky top-0 z-30 border-b border-[#2d2b35] shadow-md shadow-black/25 no-print w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="bg-gradient-to-br from-amber-500 to-orange-600 p-1.5 sm:p-2 rounded-xl shadow-inner flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 class="font-bold text-sm sm:text-lg tracking-tight leading-none truncate text-white">Horario<span class="text-amber-400">Pro</span></h1>
+                        <span class="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider bg-[#4f378b]/40 text-[#d0bcff] border border-[#7c3aed]/50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">Semanal</span>
+                    </div>
+                    <p class="text-xs text-[#938f99] hidden md:block mt-0.5 truncate">Planificación de turnos de mañana y tarde para empleados</p>
+                </div>
+            </div>
+
+            <!-- Navegación entre páginas -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a href="./index.html" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm bg-[#2b2930] hover:bg-[#36343b] active:scale-95 text-[#e6e1e5] border border-[#3e3c46] px-3 py-2 rounded-xl transition font-medium" title="Volver al generador de escandallos" aria-label="Volver al generador de escandallos">
+                    <svg class="w-4 h-4 text-[#d0bcff] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Escandallos</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Action Ribbon -->
+        <div class="border-t border-[#2d2b35] bg-[#191720]">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+                <button id="btnOpen" type="button" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm bg-[#2b2930] hover:bg-[#36343b] active:scale-95 text-[#e6e1e5] border border-[#3e3c46] px-3 py-2 rounded-xl transition font-medium" title="Abrir un horario guardado (.json)" aria-label="Abrir horario">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                    <span>Abrir</span>
+                </button>
+
+                <button id="btnClearWeek" type="button" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm bg-[#2b2930] hover:bg-rose-950/60 hover:text-rose-200 hover:border-rose-700/60 active:scale-95 text-[#cac4d0] border border-[#3e3c46] px-3 py-2 rounded-xl transition font-medium" title="Vaciar todos los turnos de la semana" aria-label="Vaciar semana">
+                    <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span>Vaciar semana</span>
+                </button>
+
+                <div class="h-6 w-px bg-[#3e3c46] shrink-0 mx-0.5" aria-hidden="true"></div>
+
+                <button id="btnPrint" type="button" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm bg-[#2b2930] hover:bg-[#36343b] active:scale-95 text-[#e6e1e5] border border-[#3e3c46] px-3 py-2 rounded-xl transition font-medium" title="Imprimir el horario semanal en una página" aria-label="Imprimir horario">
+                    <svg class="w-4 h-4 shrink-0 text-[#d0bcff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Imprimir</span>
+                </button>
+
+                <button id="btnSave" type="button" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm bg-[#d0bcff] hover:bg-[#e0d0ff] active:scale-95 text-[#381e72] px-3 sm:px-4 py-2 rounded-xl shadow-lg shadow-purple-950/40 transition font-bold" title="Guardar como horario_&lt;empleado&gt;.json (Ctrl/Cmd + S)" aria-label="Guardar horario">
+                    <svg class="w-4 h-4 shrink-0 text-[#381e72]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                    <span>Guardar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 pb-12 space-y-6 sm:space-y-8 no-print">
+
+        <!-- Empleado -->
+        <section aria-label="Empleado" class="bg-[#1e1b24] rounded-2xl shadow-sm border border-[#2d2b35] p-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+            <label for="employeeName" class="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#938f99] shrink-0">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Empleado
+            </label>
+            <input type="text" id="employeeName" maxlength="80" autocomplete="off" placeholder="Nombre y apellidos" class="w-full sm:max-w-md px-3.5 py-2.5 bg-[#141218] border border-[#3e3c46] rounded-xl text-sm sm:text-base font-semibold text-[#f3eff4] placeholder:font-normal placeholder:text-[#79747e] focus:outline-none focus:border-amber-400 transition">
+            <p class="text-xs text-[#938f99] sm:ml-auto truncate">
+                Se guardará como <span id="filenameHint" class="font-mono text-amber-300 font-semibold">horario_sin_nombre.json</span>
+            </p>
+        </section>
+
+        <!-- KPI Summary Cards -->
+        <section aria-label="Indicadores del horario" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-[#29223a] to-[#1c1828] p-3.5 sm:p-4 rounded-2xl shadow-sm border border-violet-500/40 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[#d0bcff] text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+                    <span>Total semanal</span>
+                    <span class="p-1 sm:p-1.5 bg-[#4f378b] text-[#eaddff] rounded-lg text-xs font-mono">Σ</span>
+                </div>
+                <div class="mt-2">
+                    <p id="kpiWeekTotal" class="text-xl sm:text-2xl font-bold font-mono text-[#d0bcff]">0 h 00 min</p>
+                    <p class="text-xs text-[#c3b0eb] mt-0.5 truncate">Suma de ambos turnos</p>
+                </div>
+            </div>
+
+            <div class="bg-[#1e1b24] p-3.5 sm:p-4 rounded-2xl shadow-sm border border-[#2d2b35] flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[#938f99] text-[11px] sm:text-xs font-semibold uppercase tracking-wider">
+                    <span>Días con turno</span>
+                    <span class="p-1 sm:p-1.5 bg-[#282630] text-[#cac4d0] rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="mt-2">
+                    <p id="kpiWorkedDays" class="text-xl sm:text-2xl font-bold font-mono text-[#f3eff4]">0 / 7</p>
+                    <p class="text-xs text-[#938f99] mt-0.5 truncate">Días laborables</p>
+                </div>
+            </div>
+
+            <div class="bg-[#1e1b24] p-3.5 sm:p-4 rounded-2xl shadow-sm border border-[#2d2b35] flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[#938f99] text-[11px] sm:text-xs font-semibold uppercase tracking-wider">
+                    <span>Media diaria</span>
+                    <span class="p-1 sm:p-1.5 bg-amber-950/60 text-amber-300 rounded-lg text-xs font-mono">x̄</span>
+                </div>
+                <div class="mt-2">
+                    <p id="kpiAverage" class="text-xl sm:text-2xl font-bold font-mono text-amber-400">—</p>
+                    <p class="text-xs text-[#938f99] mt-0.5 truncate">Por día trabajado</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabla del horario semanal -->
+        <section class="bg-[#1e1b24] rounded-2xl shadow-sm border border-[#2d2b35] overflow-hidden print-shadow-none">
+            <div class="px-5 sm:px-6 py-4 border-b border-[#2d2b35] bg-[#24222a] flex items-start sm:items-center gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-[#d0bcff] text-[#381e72] text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">⏱</span>
+                <div class="min-w-0">
+                    <h2 class="font-bold text-sm sm:text-base text-[#e6e1e5]">Horario semanal</h2>
+                    <p class="text-xs text-[#938f99] break-words mt-0.5">
+                        Mañana <span class="font-mono text-amber-300 font-semibold">10:00–17:00</span> ·
+                        Tarde <span class="font-mono text-[#d0bcff] font-semibold">17:00–24:00</span> ·
+                        Intervalos de 15 minutos · Se guarda automáticamente en este navegador
+                    </p>
+                </div>
+            </div>
+
+            <!-- Aviso de turnos incompletos -->
+            <div id="incompleteWarning" class="hidden bg-[#2b2114] border-b border-amber-500/40 px-5 sm:px-6 py-2.5 flex items-center gap-2.5 no-print">
+                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <p id="incompleteWarningText" class="text-xs text-amber-100"></p>
+            </div>
+
+            <table class="w-full text-left border-collapse block md:table">
+                <thead class="hidden md:table-header-group">
+                    <tr class="border-b border-[#2d2b35] bg-[#24222a] text-xs font-bold text-[#938f99] uppercase tracking-wider">
+                        <th scope="col" class="py-3.5 pl-5 pr-3 w-36">Día</th>
+                        <th scope="col" class="py-3.5 px-3">
+                            <span class="text-amber-300">Turno de mañana</span>
+                            <span class="block text-[10px] font-medium normal-case tracking-normal text-[#79747e]">Inicio → Fin</span>
+                        </th>
+                        <th scope="col" class="py-3.5 px-3">
+                            <span class="text-[#d0bcff]">Turno de tarde</span>
+                            <span class="block text-[10px] font-medium normal-case tracking-normal text-[#79747e]">Inicio → Fin</span>
+                        </th>
+                        <th scope="col" class="py-3.5 px-3 w-36 text-right text-emerald-300">Total día</th>
+                        <th scope="col" class="py-3.5 pl-1 pr-5 w-20 no-print"><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody" class="block md:table-row-group divide-y divide-[#2d2b35] text-sm">
+                    <!-- Filas generadas por JS -->
+                </tbody>
+                <tfoot class="block md:table-footer-group">
+                    <tr class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 md:table-row md:p-0 bg-[#18161d] border-t-2 border-[#2d2b35]">
+                        <th scope="row" colspan="3" class="md:table-cell md:py-4 md:pl-5 md:pr-3 text-left md:text-right uppercase tracking-wider font-bold text-[#938f99] text-xs">
+                            Total horas semanales
+                            <span id="weekTotalDecimal" class="block normal-case tracking-normal font-mono font-medium text-[11px] text-[#79747e] mt-0.5">0 horas semanales</span>
+                        </th>
+                        <td class="md:table-cell md:py-4 md:px-3 text-right">
+                            <span id="weekTotal" class="inline-block font-mono font-bold text-base text-emerald-300 bg-emerald-950/50 px-3 py-1.5 rounded-xl border border-emerald-700/30 whitespace-nowrap">0 h 00 min</span>
+                        </td>
+                        <td class="hidden md:table-cell no-print"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </section>
+    </main>
+
+    <!-- Hoja de impresión (generada por JS, solo visible al imprimir) -->
+    <section id="printSheet" aria-hidden="true"></section>
+
+    <!-- Selector de archivo JSON para abrir horarios guardados -->
+    <input type="file" id="scheduleFileInput" accept=".json,application/json" class="hidden">
+
+    <!-- Notificaciones no intrusivas -->
+    <div id="toastContainer" class="fixed bottom-5 right-3 sm:right-5 left-3 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Lógica de la aplicación -->
+    <script>
+    /* __HORARIOS_JS__ */
+    </script>
+</body>
+</html>

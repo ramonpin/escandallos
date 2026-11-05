@@ -3,6 +3,8 @@
 @source "./app.js";
 @source "./despensa.html";
 @source "./despensa.js";
+@source "./horarios.html";
+@source "./horarios.js";
 
 @theme {
   --color-md-bg: #121214;

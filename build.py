@@ -27,6 +27,9 @@ DIST_PANTRY = os.path.join(DIST_DIR, "despensa.json")
 DESPENSA_HTML_PATH = os.path.join(SRC_DIR, "despensa.html")
 DESPENSA_JS_PATH = os.path.join(SRC_DIR, "despensa.js")
 DIST_DESPENSA_HTML = os.path.join(DIST_DIR, "editor_despensa.html")
+HORARIOS_HTML_PATH = os.path.join(SRC_DIR, "horarios.html")
+HORARIOS_JS_PATH = os.path.join(SRC_DIR, "horarios.js")
+DIST_HORARIOS_HTML = os.path.join(DIST_DIR, "horarios.html")
 
 
 def get_tailwind_cmd():
@@ -152,11 +155,36 @@ def assemble_pantry_editor(css_content):
     print(f"  - dist/editor_despensa.html ({size_kb:.1f} KB)")
 
 
+def assemble_schedule_planner(css_content):
+    """Ensambla la página de horarios semanales en un único archivo HTML."""
+    print("-> Ensamblando planificador de horarios para dist/...")
+    with open(HORARIOS_HTML_PATH, "r", encoding="utf-8") as f:
+        html = f.read()
+    with open(HORARIOS_JS_PATH, "r", encoding="utf-8") as f:
+        js = f.read()
+
+    if "/* __COMPILED_CSS__ */" not in html:
+        sys.exit("Error: No se encontró el marcador /* __COMPILED_CSS__ */ en src/horarios.html")
+    if "/* __HORARIOS_JS__ */" not in html:
+        sys.exit("Error: No se encontró el marcador /* __HORARIOS_JS__ */ en src/horarios.html")
+
+    html = html.replace("/* __COMPILED_CSS__ */", css_content)
+    html = html.replace("/* __HORARIOS_JS__ */", js)
+
+    os.makedirs(DIST_DIR, exist_ok=True)
+    with open(DIST_HORARIOS_HTML, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    size_kb = len(html.encode("utf-8")) / 1024
+    print(f"  - dist/horarios.html ({size_kb:.1f} KB)")
+
+
 def main():
     start = time.time()
     css_content = compile_css()
     assemble_html(css_content)
     assemble_pantry_editor(css_content)
+    assemble_schedule_planner(css_content)
     elapsed = time.time() - start
     print(f"✓ Proceso completado en {elapsed:.2f}s")
 

@@ -16,12 +16,15 @@ Wikilinks).
 │   ├── app.js           # Lógica JavaScript cliente (cálculos, estado, exportación)
 │   ├── despensa.html    # Plantilla HTML de la SPA editora de despensa.json
 │   ├── despensa.js      # Lógica JavaScript del editor de despensa
+│   ├── horarios.html    # Plantilla HTML del planificador de horarios semanales
+│   ├── horarios.js      # Lógica JavaScript del planificador de horarios
 │   ├── styles.css       # Configuración Tailwind CSS v4 y estilos específicos
 │   └── despensa.json    # Despensa externa editable (insumos frecuentes, mermas, precios)
 ├── dist/                # Directorio único de distribución (generado con `just build`)
 │   ├── index.html       # Aplicación autónoma principal para GitHub Pages
 │   ├── generador_de_escandallos_pro_para_obsidian.html # Archivo descargable
 │   ├── editor_despensa.html # SPA autónoma para editar despensa.json
+│   ├── horarios.html    # Planificador autónomo de horarios semanales
 │   ├── despensa.json    # Despensa servida desde el origen para la app
 │   └── .nojekyll        # Desactiva procesamiento Jekyll en GitHub Pages
 ├── build.py             # Script de compilación y ensamblado
@@ -73,6 +76,47 @@ Al guardar desde el navegador, recuerda sustituir el archivo `src/despensa.json`
 del proyecto por el JSON descargado y volver a compilar con `just build` para
 publicarlo.
 
+## Horarios Semanales (`horarios.html`)
+
+Página accesible desde el botón **reloj** de la cabecera principal o
+directamente en `dist/horarios.html`, pensada para planificar el horario semanal
+de un empleado:
+
+- Tabla con una fila por día de la semana y dos turnos por día: **mañana**
+  (10:00–17:00) y **tarde** (17:00–24:00), con intervalos de 15 minutos.
+- Las horas de inicio y fin de cada turno se eligen con comboboxes. Al fijar una
+  de ellas, el otro combobox solo ofrece horas compatibles (el fin siempre es
+  posterior al inicio).
+- Columna con el total diario (suma de ambos turnos) y pie de tabla con el total
+  de horas semanales, además de KPIs de días trabajados y media diaria.
+- Los turnos incompletos (con una sola hora fijada) se señalan y no computan.
+- Campo **Empleado** con el nombre de la persona. El horario y el nombre se
+  guardan automáticamente en `localStorage` del navegador.
+- **Guardar** (o `Ctrl/Cmd + S`) graba el horario como `horario_<empleado>.json`
+  (los espacios pasan a `_` y se eliminan los caracteres no válidos en nombres
+  de archivo). Exige haber indicado el nombre. **Abrir** carga de nuevo un
+  horario guardado.
+- **Imprimir** genera una hoja A4 vertical de una sola página, en blanco y
+  negro, con el nombre del empleado, la tabla de turnos y el total semanal. Si
+  no hay nombre, se deja una línea para escribirlo a mano.
+- Se pueden vaciar los turnos de un día o de toda la semana.
+
+Formato del archivo JSON:
+
+```json
+{
+  "empleado": "Ana García",
+  "horario": [
+    {
+      "day": "Lunes",
+      "morning": { "start": "10:00", "end": "14:30" },
+      "evening": { "start": "20:00", "end": "24:00" }
+    }
+  ],
+  "totalSemanal": "8 h 30 min"
+}
+```
+
 ## Despliegue en GitHub Pages
 
 El proyecto incluye un flujo de trabajo de GitHub Actions
@@ -114,7 +158,7 @@ Y abre en tu navegador: [http://localhost:8080](http://localhost:8080).
 ```bash
 just              # Muestra las recetas disponibles
 just build        # Compila el CSS y genera los archivos en dist/
-just check        # Valida la sintaxis de JavaScript (src/app.js)
+just check        # Valida la sintaxis de JavaScript (src/app.js, src/horarios.js)
 just test         # Ejecuta la batería de tests unitarios y de integración
 just serve        # Inicia servidor local en http://localhost:8080 desde dist/
 just install      # Instala dependencias npm (Tailwind CSS v4)
