@@ -225,11 +225,11 @@
   },
   {
     "categoria": "Carnes y Aves",
-    "name": "Oreja",
+    "name": "Oreja Mak",
     "unit": "kg",
     "grossQty": 1,
     "wastePct": 0.1,
-    "unitPrice": 8
+    "unitPrice": 7
   },
   {
     "categoria": "Carnes y Aves",
@@ -550,5 +550,245 @@
     "grossQty": 1,
     "wastePct": 0.5,
     "unitPrice": 7
+  },
+  {
+    "categoria": "Postes",
+    "name": "Azúcar",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 1
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Tallarines Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 9
+  },
+  {
+    "categoria": "Legumbres",
+    "name": "Garbanzos Extra Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 3.5
+  },
+  {
+    "categoria": "Legumbres",
+    "name": "Lentejas Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 3.5
+  },
+  {
+    "categoria": "Legumbres",
+    "name": "Judión",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 7.5
+  },
+  {
+    "categoria": "Embutidos",
+    "name": "Virutas de Jamón Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 16
+  },
+  {
+    "categoria": "Legumbres",
+    "name": "Alubias Pintas Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 3
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Fideo Cabellín Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 1.5
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Tortilloni Relleno Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 7
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Macarrones Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 1.6
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Arroz Bomba Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 5
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Arroz Redondo Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 1.9
+  },
+  {
+    "categoria": "Harinas y Cereales",
+    "name": "Arroz Largo Mak",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 1.4
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Oreja de Cerdo Fresca Car 2",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 6.9
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Callos Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 5.7
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Patas Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 6.2
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Morro Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 3.5
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Codillo Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 3.5
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Carrillada de Cer Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 7.2
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Cinta de Lomo Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 4.2
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Carrillada Ter Ter Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 14
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Rabo de Ter Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 16
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Osobuco de Ter Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 9.9
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Filete de Ter Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 15.5
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Ragú de Cer Mae",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 4.5
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Manita de Cer Mdq",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 3.9
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Oreja de Cer Co Mdq",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 5.5
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Oreja de Cer Cru Mdq",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 5.9
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Costilla de Cer Troceada Mdq",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 4
+  },
+  {
+    "categoria": "Carnes y Aves",
+    "name": "Morcillo Mdq",
+    "unit": "kg",
+    "grossQty": 1,
+    "wastePct": 0,
+    "unitPrice": 4.2
   }
 ]
