@@ -3,13 +3,7 @@
 @source "./views/escandallos.html";
 @source "./views/despensa.html";
 @source "./views/horarios.html";
-@source "./core/utils.js";
-@source "./core/store.js";
-@source "./core/ui.js";
-@source "./app.js";
-@source "./despensa.js";
-@source "./horarios.js";
-@source "./main.js";
+@source "./escandallopro/**/*.py";
 
 @theme {
   --color-md-bg: #121214;

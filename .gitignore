@@ -3,3 +3,8 @@ dist/
 .system_generated/
 *.log
 pi-sessions
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/

@@ -1,11 +1,10 @@
 {
   "name": "escandallopro",
-  "version": "1.0.0",
-  "description": "EscandalloPro - Ficha técnica de costes y exportador a Obsidian",
+  "version": "2.0.0",
+  "description": "EscandalloPro - Ficha técnica de costes y exportador a Obsidian (Pyodide)",
   "private": true,
   "scripts": {
-    "build": "just build",
-    "test": "node --test"
+    "build": "just build"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.0.0",

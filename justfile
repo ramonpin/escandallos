@@ -4,45 +4,51 @@ set shell := ["bash", "-uc"]
 default:
     @just --list
 
-# Instala las dependencias de desarrollo necesarias (Tailwind CSS v4)
+# Instala las dependencias de desarrollo (Python con uv y Tailwind CSS v4)
 install:
+    uv sync
     npm install
 
-# Compila el CSS y ensambla la SPA unificada en dist/
-build:
-    @python3 build.py
+# Formatea el código Python con ruff
+fmt:
+    uv run ruff format .
 
-# Valida la sintaxis de JavaScript de todos los módulos
-check:
-    @echo "Verificando sintaxis de JavaScript..."
-    @node --check src/core/utils.js
-    @node --check src/core/store.js
-    @node --check src/core/ui.js
-    @node --check src/app.js
-    @node --check src/despensa.js
-    @node --check src/horarios.js
-    @node --check src/main.js
-    @echo "✓ Sintaxis de JavaScript válida."
+# Ejecuta el linter ruff sobre el proyecto
+lint:
+    uv run ruff check .
+
+# Verifica los tipos estáticos con ty
+typecheck:
+    uv run ty check
 
 # Ejecuta la batería de tests unitarios y de integración
 test:
-    @echo "Ejecutando batería de tests..."
-    @node --test
+    uv run pytest
+
+# Ejecuta lint, typecheck y tests
+check: lint typecheck test
+
+# Compila el CSS, empaqueta Python y ensambla la SPA unificada en dist/
+build:
+    uv run python build.py
 
 # Inicia un servidor web local sirviendo la carpeta dist/
-serve port="8080":
-    @if [ ! -d "dist" ] || [ ! -f "dist/index.html" ]; then \
-        echo "Carpeta dist/ no encontrada. Compilando primero..."; \
+run port="8080":
+    @if [ ! -d "dist" ] || [ ! -f "dist/index.html" ] || [ ! -f "dist/escandallopro.zip" ]; then \
+        echo "Carpeta dist/ incompleta. Compilando primero..."; \
         just build; \
     fi
     @echo "Iniciando servidor local en http://localhost:{{port}} desde dist/..."
     @echo "Abre http://localhost:{{port}} en el navegador para usar la aplicación."
-    @python3 -m http.server {{port}} --directory dist
+    uv run python -m http.server {{port}} --directory dist
+
+# Alias de run para compatibilidad
+serve port="8080": (run port)
 
 # Modo desarrollo: reconstruye automáticamente al modificar archivos en src/
 watch:
     @echo "Observando cambios en src/ (pulsa Ctrl+C para detener)..."
-    @npx --yes chokidar-cli "src/**/*" -c "just build"
+    npx --yes chokidar-cli "src/**/*" -c "just build"
 
 # Limpia el directorio de distribución temporal
 clean:

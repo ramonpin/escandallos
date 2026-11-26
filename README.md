@@ -1,15 +1,17 @@
 # EscandalloPro
 
-Suite integrada para gestión culinaria en navegador (GitHub Pages y uso
-offline): generador técnico de escandallos con exportación a Obsidian (YAML
-Frontmatter + Dataview + Callouts + Wikilinks), catálogo vivo de despensa y
-planificador de horarios del equipo.
+Suite integrada para gestión culinaria en el navegador impulsada por **Python +
+Pyodide (WebAssembly)**: generador técnico de escandallos con exportación a
+Obsidian (YAML Frontmatter + Dataview + Callouts + Wikilinks), catálogo vivo de
+despensa y planificador de horarios del equipo.
 
 ## Arquitectura e Integración
 
-La aplicación se compila como una **SPA unificada** (`dist/index.html`) que no
-requiere servidor ni backend. Toda la información entre sesiones se guarda en el
-`localStorage` del navegador y se sincroniza al instante entre módulos:
+La aplicación se compila como una **SPA estática** (`dist/index.html` +
+`dist/escandallopro.zip`) que se ejecuta íntegramente en el navegador con
+**Pyodide v314.0.8** (CPython 3.14), sin servidor ni backend. Toda la
+información entre sesiones se guarda en el `localStorage` del navegador y se
+sincroniza al instante entre módulos:
 
 - **Navegación por hash sin recargas:**
   - `#escandallos`: biblioteca de escandallos y generador Markdown para
@@ -29,44 +31,54 @@ requiere servidor ni backend. Toda la información entre sesiones se guarda en e
   trabajo (despensa, escandallos y horarios) en un único archivo `.json` e
   importarlo en otro navegador en modo _Combinar_ o _Reemplazar todo_.
 
+> [!NOTE] Pyodide descarga su runtime desde jsDelivr y carga
+> `./escandallopro.zip` por `fetch`, por lo que requiere abrir la app a través
+> de HTTP/HTTPS (en local, usa `just run`) y no directamente mediante `file://`.
+
 ## Estructura del Proyecto
 
 ```text
 .
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml       # Despliegue automático a GitHub Pages desde dist/
+│       └── deploy.yml              # CI (ruff, ty, build, pytest) y GitHub Pages
 ├── src/
-│   ├── index.html           # Cascarón SPA unificado
-│   ├── main.js              # Arranque de la aplicación y router
-│   ├── styles.css           # Tailwind CSS v4 y reglas de impresión A4
-│   ├── app.js               # Módulo de Escandallos y exportación Obsidian
-│   ├── despensa.js          # Módulo de Despensa
-│   ├── horarios.js          # Módulo de Horarios del equipo
-│   ├── despensa.json        # Catálogo semilla inicial (insumos, mermas, precios)
-│   ├── core/
-│   │   ├── utils.js         # Utilidades compartidas (formato, unidades, ficheros)
-│   │   ├── store.js         # Capa reactiva en localStorage, migración y backup
-│   │   └── ui.js            # Router hash, toasts, modales y gestor de backup
-│   └── views/
-│       ├── escandallos.html # Vista HTML de Escandallos
-│       ├── despensa.html    # Vista HTML de Despensa
-│       └── horarios.html    # Vista HTML de Horarios
-├── dist/                    # Distribución compilada con `just build`
-│   ├── index.html           # SPA unificada principal para GitHub Pages
-│   ├── despensa.json        # Catálogo semilla servido desde el origen
-│   └── .nojekyll            # Desactiva procesamiento Jekyll en GitHub Pages
-├── tests/                   # Tests unitarios y de integración (`node --test`)
-├── build.py                 # Script de compilación y ensamblado
-├── justfile                 # Tareas y comandos de automatización (just)
-└── package.json             # Dependencias de desarrollo (Tailwind CSS CLI)
+│   ├── index.html                  # Cascarón SPA y cargador mínimo de Pyodide
+│   ├── styles.css                  # Tailwind CSS v4 y reglas de impresión A4
+│   ├── despensa.json               # Catálogo semilla inicial (insumos, mermas, precios)
+│   ├── views/
+│   │   ├── escandallos.html        # Vista HTML de Escandallos
+│   │   ├── despensa.html           # Vista HTML de Despensa
+│   │   └── horarios.html           # Vista HTML de Horarios
+│   └── escandallopro/
+│       ├── domain/                 # Lógica pura CPython/Pyodide (sin js/DOM)
+│       │   ├── models.py           # TypedDicts y StorageProtocol
+│       │   ├── utils.py            # Formato es-ES, redondeo Decimal, unidades
+│       │   ├── store.py            # Capa reactiva en localStorage, migración y backup
+│       │   ├── escandallos.py      # Cálculos, Markdown Obsidian, búsqueda despensa
+│       │   ├── despensa.py         # Normalización, validación y estadísticas
+│       │   └── horarios.py         # Turnos, duraciones y serialización JSON
+│       └── web/                    # Adaptadores navegador sobre Pyodide
+│           ├── bridge.py           # Helpers DOM, proxies, File System Access, clipboard
+│           ├── ui.py               # Router hash, toasts, modales y gestor de backup
+│           ├── escandallos_view.py # Controlador DOM de Escandallos
+│           ├── despensa_view.py    # Controlador DOM de Despensa
+│           ├── horarios_view.py    # Controlador DOM de Horarios
+│           └── main.py             # Arranque async boot() en Pyodide
+├── typings/                        # Stubs .pyi para `js` y `pyodide` (ty check)
+├── tests/                          # Tests unitarios y de integración (pytest)
+├── dist/                           # Distribución compilada con `just build`
+├── build.py                        # Script de compilación CSS, ZIP Python y SPA
+├── justfile                        # Tareas y comandos de automatización (just)
+├── pyproject.toml                  # Dependencias Python (uv), ruff, ty y pytest
+└── package.json                    # Tailwind CSS v4 CLI
 ```
 
 ## Despensa (`despensa.json` y `localStorage`)
 
 Al abrir la aplicación por primera vez, el catálogo se inicializa desde
-`./despensa.json` (o desde la semilla incrustada si se abre con `file://`) y se
-guarda en `localStorage` bajo las claves `escandalloPro.v2.*`:
+`./despensa.json` (o desde la semilla incrustada) y se guarda en `localStorage`
+bajo las claves `escandalloPro.v2.*`:
 
 ```json
 [
@@ -102,19 +114,23 @@ guarda en `localStorage` bajo las claves `escandalloPro.v2.*`:
 ## Despliegue en GitHub Pages
 
 El flujo de GitHub Actions
-([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) ejecuta
-`npm test`, compila con `python3 build.py` y publica `dist/` en GitHub Pages en
-cada _push_ a `main`.
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) valida formato
+(`ruff format --check`), linting (`ruff check`), tipos (`ty check`), compila
+`dist/` con `uv run python build.py`, ejecuta `uv run pytest` y publica `dist/`
+en GitHub Pages en cada _push_ a `main`.
 
 ## Comandos disponibles (Just)
 
 ```bash
 just              # Muestra las recetas disponibles
-just build        # Compila el CSS y ensambla la SPA en dist/
-just check        # Valida la sintaxis de JavaScript de todos los módulos
-just test         # Ejecuta la batería de tests unitarios y de integración
-just serve        # Inicia servidor local en http://localhost:8080 desde dist/
-just install      # Instala dependencias npm (Tailwind CSS v4)
+just install      # Instala dependencias Python (uv) y npm (Tailwind CSS v4)
+just fmt          # Formatea el código Python con ruff
+just lint         # Ejecuta ruff check sobre el proyecto
+just typecheck    # Ejecuta ty check (verificación de tipos)
+just test         # Ejecuta la batería de tests con pytest
+just check        # Ejecuta lint, typecheck y test
+just build        # Compila CSS, empaqueta escandallopro.zip y ensambla dist/
+just run          # Inicia servidor local en http://localhost:8080 desde dist/
 just watch        # Modo desarrollo: reconstruye al modificar archivos en src/
 just clean        # Limpia archivos temporales de compilación (dist/)
 ```

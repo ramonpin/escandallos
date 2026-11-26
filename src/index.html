@@ -179,11 +179,78 @@
 
     <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden">
 
-    <!-- Datos semilla incluidos en compilación para uso offline (file://) -->
+    <!-- Overlay de carga inicial de Pyodide -->
+    <div id="pyodideLoader" class="fixed inset-0 z-[60] bg-[#121214]/95 backdrop-blur-sm flex items-center justify-center p-6 no-print" role="status" aria-live="polite">
+        <div class="max-w-sm w-full bg-[#1e1b24] border border-[#3e3c46] rounded-2xl p-6 shadow-2xl text-center space-y-4">
+            <div class="w-11 h-11 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-inner">
+                <svg class="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                    <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-[#f3eff4]">Iniciando EscandalloPro</h2>
+                <p id="pyodideLoaderStatus" class="text-xs text-[#938f99] mt-1">Cargando entorno Python (Pyodide)...</p>
+            </div>
+            <p id="pyodideLoaderError" class="hidden text-xs text-rose-200 bg-rose-950/60 border border-rose-700/60 rounded-xl p-3 text-left leading-relaxed"></p>
+        </div>
+    </div>
+
+    <!-- Datos semilla incluidos en compilación -->
     <script>
         window.__PANTRY_SEED__ = /* __PANTRY_SEED__ */ [];
     </script>
 
-    <!-- __BUNDLE_JS__ -->
+    <!-- Runtime Pyodide (CPython 3.14 en WebAssembly) y cargador mínimo -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+    <script type="module">
+        const statusEl = document.getElementById("pyodideLoaderStatus");
+        const errorEl = document.getElementById("pyodideLoaderError");
+
+        function failBoot(message) {
+            if (statusEl) statusEl.textContent = "No se pudo iniciar la aplicación.";
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.remove("hidden");
+            }
+        }
+
+        async function startApp() {
+            if (window.location.protocol === "file:") {
+                failBoot(
+                    "Pyodide requiere ejecutarse desde un servidor HTTP por restricciones CORS del navegador. Ejecuta «just run» en tu terminal."
+                );
+                return;
+            }
+            if (typeof window.loadPyodide !== "function") {
+                failBoot("No se pudo descargar Pyodide desde jsDelivr. Comprueba tu conexión a internet y recarga la página.");
+                return;
+            }
+            try {
+                if (statusEl) statusEl.textContent = "Inicializando runtime Python...";
+                const pyodide = await window.loadPyodide({
+                    indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+                });
+
+                if (statusEl) statusEl.textContent = "Descargando módulos de EscandalloPro...";
+                const resp = await fetch("__APP_ZIP_URL__");
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status} al descargar el paquete Python.`);
+                }
+                const buffer = await resp.arrayBuffer();
+                pyodide.unpackArchive(buffer, "zip");
+
+                if (statusEl) statusEl.textContent = "Montando interfaz...";
+                await pyodide.runPythonAsync(
+                    "from escandallopro.web.main import boot\nawait boot()"
+                );
+            } catch (err) {
+                console.error("Error iniciando EscandalloPro en Pyodide:", err);
+                failBoot(`Error de arranque: ${err?.message || err}`);
+            }
+        }
+
+        startApp();
+    </script>
 </body>
 </html>

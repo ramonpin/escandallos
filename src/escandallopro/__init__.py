@@ -1,0 +1,1 @@
+"""EscandalloPro package."""
