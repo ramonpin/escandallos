@@ -150,23 +150,10 @@ describe("Integración entre módulos (Despensa, Escandallos y Horarios)", () =>
       );
     }
 
-    assert.ok(fs.existsSync(path.join(distDir, ".nojekyll")));
-    assert.ok(fs.existsSync(path.join(distDir, "despensa.json")));
-    assert.ok(
-      fs.existsSync(
-        path.join(distDir, "generador_de_escandallos_pro_para_obsidian.html"),
-      ),
+    assert.deepEqual(
+      fs.readdirSync(distDir).sort(),
+      [".nojekyll", "despensa.json", "index.html"],
+      "dist/ debe contener únicamente index.html, despensa.json y .nojekyll",
     );
-
-    const despensaStub = fs.readFileSync(
-      path.join(distDir, "editor_despensa.html"),
-      "utf8",
-    );
-    const horariosStub = fs.readFileSync(
-      path.join(distDir, "horarios.html"),
-      "utf8",
-    );
-    assert.match(despensaStub, /\.\/index\.html#despensa/);
-    assert.match(horariosStub, /\.\/index\.html#horarios/);
   });
 });

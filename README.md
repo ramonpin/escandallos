@@ -54,9 +54,6 @@ requiere servidor ni backend. Toda la información entre sesiones se guarda en e
 │       └── horarios.html    # Vista HTML de Horarios
 ├── dist/                    # Distribución compilada con `just build`
 │   ├── index.html           # SPA unificada principal para GitHub Pages
-│   ├── generador_de_escandallos_pro_para_obsidian.html # Copia autónoma descargable
-│   ├── editor_despensa.html # Redirección a ./index.html#despensa
-│   ├── horarios.html        # Redirección a ./index.html#horarios
 │   ├── despensa.json        # Catálogo semilla servido desde el origen
 │   └── .nojekyll            # Desactiva procesamiento Jekyll en GitHub Pages
 ├── tests/                   # Tests unitarios y de integración (`node --test`)
@@ -108,10 +105,6 @@ El flujo de GitHub Actions
 ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) ejecuta
 `npm test`, compila con `python3 build.py` y publica `dist/` en GitHub Pages en
 cada _push_ a `main`.
-
-Las rutas anteriores (`editor_despensa.html` y `horarios.html`) se mantienen
-como redirecciones automáticas hacia `#despensa` y `#horarios` dentro de
-`index.html`.
 
 ## Comandos disponibles (Just)
 
