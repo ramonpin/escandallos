@@ -1,8 +1,33 @@
 # EscandalloPro
 
-Generador y gestor técnico de escandallos gastronómicos con exportación directa
-y compatibilidad para Obsidian (YAML Frontmatter + Dataview + Callouts +
-Wikilinks).
+Suite integrada para gestión culinaria en navegador (GitHub Pages y uso
+offline): generador técnico de escandallos con exportación a Obsidian (YAML
+Frontmatter + Dataview + Callouts + Wikilinks), catálogo vivo de despensa y
+planificador de horarios del equipo.
+
+## Arquitectura e Integración
+
+La aplicación se compila como una **SPA unificada** (`dist/index.html`) que no
+requiere servidor ni backend. Toda la información entre sesiones se guarda en el
+`localStorage` del navegador y se sincroniza al instante entre módulos:
+
+- **Navegación por hash sin recargas:**
+  - `#escandallos`: biblioteca de escandallos y generador Markdown para
+    Obsidian.
+  - `#despensa`: catálogo editable de insumos, mermas y precios.
+  - `#horarios`: cuadrante semanal para múltiples empleados e impresión A4.
+- **Despensa viva ↔ Escandallos:**
+  - Los cambios realizados en Despensa se guardan en `localStorage` y quedan
+    disponibles inmediatamente en el buscador de Escandallos.
+  - Si un insumo cambia de precio o merma en Despensa, los escandallos afectados
+    muestran un aviso con actualización asistida (individual o en bloque).
+  - Los ingredientes libres añadidos en un escandallo pueden guardarse en la
+    Despensa con un clic (`+ Despensa`).
+- **Horarios → Escandallos:** los nombres de empleados dados de alta en Horarios
+  se sugieren automáticamente en el campo **Chef / Responsable**.
+- **Copia de seguridad global (`Datos`):** permite exportar todo el espacio de
+  trabajo (despensa, escandallos y horarios) en un único archivo `.json` e
+  importarlo en otro navegador en modo _Combinar_ o _Reemplazar todo_.
 
 ## Estructura del Proyecto
 
@@ -10,35 +35,41 @@ Wikilinks).
 .
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml   # Despliegue automático a GitHub Pages desde dist/
+│       └── deploy.yml       # Despliegue automático a GitHub Pages desde dist/
 ├── src/
-│   ├── index.html       # Plantilla HTML base del generador de escandallos
-│   ├── app.js           # Lógica JavaScript cliente (cálculos, estado, exportación)
-│   ├── despensa.html    # Plantilla HTML de la SPA editora de despensa.json
-│   ├── despensa.js      # Lógica JavaScript del editor de despensa
-│   ├── horarios.html    # Plantilla HTML del planificador de horarios semanales
-│   ├── horarios.js      # Lógica JavaScript del planificador de horarios
-│   ├── styles.css       # Configuración Tailwind CSS v4 y estilos específicos
-│   └── despensa.json    # Despensa externa editable (insumos frecuentes, mermas, precios)
-├── dist/                # Directorio único de distribución (generado con `just build`)
-│   ├── index.html       # Aplicación autónoma principal para GitHub Pages
-│   ├── generador_de_escandallos_pro_para_obsidian.html # Archivo descargable
-│   ├── editor_despensa.html # SPA autónoma para editar despensa.json
-│   ├── horarios.html    # Planificador autónomo de horarios semanales
-│   ├── despensa.json    # Despensa servida desde el origen para la app
-│   └── .nojekyll        # Desactiva procesamiento Jekyll en GitHub Pages
-├── build.py             # Script de compilación y ensamblado
-├── justfile             # Tareas y comandos de automatización (just)
-├── package.json         # Dependencias de desarrollo (Tailwind CSS CLI)
-└── README.md            # Documentación del proyecto
+│   ├── index.html           # Cascarón SPA unificado
+│   ├── main.js              # Arranque de la aplicación y router
+│   ├── styles.css           # Tailwind CSS v4 y reglas de impresión A4
+│   ├── app.js               # Módulo de Escandallos y exportación Obsidian
+│   ├── despensa.js          # Módulo de Despensa
+│   ├── horarios.js          # Módulo de Horarios del equipo
+│   ├── despensa.json        # Catálogo semilla inicial (insumos, mermas, precios)
+│   ├── core/
+│   │   ├── utils.js         # Utilidades compartidas (formato, unidades, ficheros)
+│   │   ├── store.js         # Capa reactiva en localStorage, migración y backup
+│   │   └── ui.js            # Router hash, toasts, modales y gestor de backup
+│   └── views/
+│       ├── escandallos.html # Vista HTML de Escandallos
+│       ├── despensa.html    # Vista HTML de Despensa
+│       └── horarios.html    # Vista HTML de Horarios
+├── dist/                    # Distribución compilada con `just build`
+│   ├── index.html           # SPA unificada principal para GitHub Pages
+│   ├── generador_de_escandallos_pro_para_obsidian.html # Copia autónoma descargable
+│   ├── editor_despensa.html # Redirección a ./index.html#despensa
+│   ├── horarios.html        # Redirección a ./index.html#horarios
+│   ├── despensa.json        # Catálogo semilla servido desde el origen
+│   └── .nojekyll            # Desactiva procesamiento Jekyll en GitHub Pages
+├── tests/                   # Tests unitarios y de integración (`node --test`)
+├── build.py                 # Script de compilación y ensamblado
+├── justfile                 # Tareas y comandos de automatización (just)
+└── package.json             # Dependencias de desarrollo (Tailwind CSS CLI)
 ```
 
-## Despensa Externa (`despensa.json`)
+## Despensa (`despensa.json` y `localStorage`)
 
-La aplicación carga los insumos frecuentes dinámicamente desde `despensa.json`
-en el mismo origen. No se almacena en `localStorage`, lo que te permite mantener
-y versionar en Git tu catálogo de ingredientes, precios de compra y porcentajes
-de merma habituales con categorías opcionales:
+Al abrir la aplicación por primera vez, el catálogo se inicializa desde
+`./despensa.json` (o desde la semilla incrustada si se abre con `file://`) y se
+guarda en `localStorage` bajo las claves `escandalloPro.v2.*`:
 
 ```json
 [
@@ -46,119 +77,48 @@ de merma habituales con categorías opcionales:
     "categoria": "Grasas y Aceites",
     "name": "Aceite de Oliva Virgen Extra",
     "unit": "L",
-    "grossQty": 0.08,
+    "grossQty": 1,
     "wastePct": 0,
-    "unitPrice": 9.20
+    "unitPrice": 5
   }
 ]
 ```
 
-## Editor de Despensa (`editor_despensa.html`)
+- Tus ediciones locales tienen prioridad entre sesiones.
+- Desde **Catálogo base** en la pestaña Despensa puedes combinar novedades o
+  restablecer los datos desde `./despensa.json`.
+- Si deseas versionar en Git tus cambios de catálogo, usa **Exportar JSON** para
+  descargar `despensa.json`, sustituye `src/despensa.json` y recompila con
+  `just build`.
 
-La aplicación incluye una segunda SPA, accesible desde el botón **Despensa** de
-la cabecera principal o directamente en `dist/editor_despensa.html`. Reutiliza
-el mismo tema visual y está pensada para editar el catálogo sin tocar el JSON a
-mano:
+## Horarios Semanales
 
-- Carga `despensa.json` desde el mismo origen al arrancar (con los datos
-  incluidos en el HTML como respaldo si se abre con `file://`).
-- Edición en línea de categoría, nombre, unidad, cantidad bruta, merma y precio,
-  con validación inmediata de los campos obligatorios y rangos.
-- Búsqueda, filtro por categoría, ordenación por distintos criterios y acciones
-  de duplicar, eliminar y reordenar insumos.
-- KPIs de número de insumos, categorías, merma media y precio medio, además de
-  una vista previa del JSON resultante.
-- **Abrir JSON** y **Guardar JSON** con selector nativo de archivos (File System
-  Access API en HTTPS/localhost) o descarga estándar como fallback.
-- Copia del JSON al portapapeles y atajo `Ctrl/Cmd + S` para guardar.
-
-Al guardar desde el navegador, recuerda sustituir el archivo `src/despensa.json`
-del proyecto por el JSON descargado y volver a compilar con `just build` para
-publicarlo.
-
-## Horarios Semanales (`horarios.html`)
-
-Página accesible desde el botón **reloj** de la cabecera principal o
-directamente en `dist/horarios.html`, pensada para planificar el horario semanal
-de un empleado:
-
-- Tabla con una fila por día de la semana y dos turnos por día: **mañana**
-  (10:00–17:00) y **tarde** (17:00–24:00), con intervalos de 15 minutos.
-- Las horas de inicio y fin de cada turno se eligen con comboboxes. Al fijar una
-  de ellas, el otro combobox solo ofrece horas compatibles (el fin siempre es
-  posterior al inicio).
-- Columna con el total diario (suma de ambos turnos) y pie de tabla con el total
-  de horas semanales, además de KPIs de días trabajados y media diaria.
-- Los turnos incompletos (con una sola hora fijada) se señalan y no computan.
-- Campo **Empleado** con el nombre de la persona. El horario y el nombre se
-  guardan automáticamente en `localStorage` del navegador.
-- **Guardar** (o `Ctrl/Cmd + S`) graba el horario como `horario_<empleado>.json`
-  (los espacios pasan a `_` y se eliminan los caracteres no válidos en nombres
-  de archivo). Exige haber indicado el nombre. **Abrir** carga de nuevo un
-  horario guardado.
-- **Imprimir** genera una hoja A4 vertical de una sola página, en blanco y
-  negro, con el nombre del empleado, la tabla de turnos y el total semanal. Si
-  no hay nombre, se deja una línea para escribirlo a mano.
-- Se pueden vaciar los turnos de un día o de toda la semana.
-
-Formato del archivo JSON:
-
-```json
-{
-  "empleado": "Ana García",
-  "horario": [
-    {
-      "day": "Lunes",
-      "morning": { "start": "10:00", "end": "14:30" },
-      "evening": { "start": "20:00", "end": "24:00" }
-    }
-  ],
-  "totalSemanal": "8 h 30 min"
-}
-```
+- Soporta múltiples empleados con selector de pestañas, duplicado, eliminación y
+  un panel de **Resumen Semanal del Equipo**.
+- Cada empleado tiene turnos de **mañana** (`10:00–17:00`) y **tarde**
+  (`17:00–24:00`) en intervalos de 15 minutos.
+- **Imprimir A4** imprime el horario individual en una hoja A4 vertical en
+  blanco y negro; **Imprimir equipo** genera el cuadrante conjunto del equipo.
+- **Abrir .json** / **Exportar .json** mantiene compatibilidad con archivos
+  `horario_<empleado>.json`.
 
 ## Despliegue en GitHub Pages
 
-El proyecto incluye un flujo de trabajo de GitHub Actions
-([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) que compila la
-aplicación en cada _push_ a la rama `main` y sirve los archivos exclusivamente
-desde la carpeta `dist/`.
+El flujo de GitHub Actions
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) ejecuta
+`npm test`, compila con `python3 build.py` y publica `dist/` en GitHub Pages en
+cada _push_ a `main`.
 
-### Configuración en GitHub:
-
-1. Ve a tu repositorio en GitHub: **Settings** > **Pages**.
-2. En **Build and deployment** > **Source**, selecciona **GitHub Actions**.
-3. Al hacer push a `main`, el workflow compilará y publicará la aplicación
-   automáticamente bajo HTTPS.
-
-## Guardado y Selector de Carpetas del Sistema
-
-Por políticas de seguridad de los navegadores (W3C File System Access API), la
-función `showSaveFilePicker()` que permite elegir la carpeta de destino en el
-diálogo del sistema solo está permitida en orígenes seguros (`http://localhost`
-o `https://`), y está bloqueada en URLs con protocolo `file:///`.
-
-- **En GitHub Pages (HTTPS) o localhost:** Al pulsar "Guardar .md en
-  Carpeta...", el navegador abre el diálogo nativo del sistema para elegir la
-  carpeta de destino (ej. tu bóveda de Obsidian).
-- **En `file:///`:** El archivo se descarga automáticamente en tu carpeta de
-  Descargas habitual mediante el mecanismo estándar, sin mostrar errores de
-  permisos.
-
-Para utilizar el selector de carpetas en desarrollo local:
-
-```bash
-just serve
-```
-
-Y abre en tu navegador: [http://localhost:8080](http://localhost:8080).
+Las rutas anteriores (`editor_despensa.html` y `horarios.html`) se mantienen
+como redirecciones automáticas hacia `#despensa` y `#horarios` dentro de
+`index.html`.
 
 ## Comandos disponibles (Just)
 
 ```bash
 just              # Muestra las recetas disponibles
-just build        # Compila el CSS y genera los archivos en dist/
-just check        # Valida la sintaxis de JavaScript (src/app.js, src/horarios.js)
+just build        # Compila el CSS y ensambla la SPA en dist/
+just check        # Valida la sintaxis de JavaScript de todos los módulos
 just test         # Ejecuta la batería de tests unitarios y de integración
 just serve        # Inicia servidor local en http://localhost:8080 desde dist/
 just install      # Instala dependencias npm (Tailwind CSS v4)

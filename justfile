@@ -8,15 +8,20 @@ default:
 install:
     npm install
 
-# Compila el CSS y ensambla generador_de_escandallos_pro_para_obsidian.html
+# Compila el CSS y ensambla la SPA unificada en dist/
 build:
     @python3 build.py
 
-# Valida la sintaxis de JavaScript de src/app.js
+# Valida la sintaxis de JavaScript de todos los módulos
 check:
-    @echo "Verificando sintaxis de src/app.js..."
+    @echo "Verificando sintaxis de JavaScript..."
+    @node --check src/core/utils.js
+    @node --check src/core/store.js
+    @node --check src/core/ui.js
     @node --check src/app.js
+    @node --check src/despensa.js
     @node --check src/horarios.js
+    @node --check src/main.js
     @echo "✓ Sintaxis de JavaScript válida."
 
 # Ejecuta la batería de tests unitarios y de integración
