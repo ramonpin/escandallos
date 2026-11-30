@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MenúSemanal | Editor de Cartas — Suite Escandallos</title>
+    <!-- Tipografías con respaldo del sistema para soporte offline -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script src="js/model.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <!-- Barra superior sticky -->
+    <header class="app-header no-print">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h4"
+              />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title">
+                Menú<span class="brand-title-accent">Semanal</span>
+              </h1>
+              <span class="brand-pill">Suite Escandallos</span>
+            </div>
+            <p class="brand-subtitle">
+              Planificación semanal de lunes a domingo: 3 primeros, 3 segundos, 3 combinados y acompañamientos
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            id="btnLoadDemo"
+            type="button"
+            class="btn btn-secondary btn-icon-only"
+            title="Cargar semana de ejemplo"
+            aria-label="Cargar semana de ejemplo"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
+              />
+            </svg>
+            <span class="btn-label-desktop">Demo</span>
+          </button>
+
+          <button
+            id="btnImportJsonHeader"
+            type="button"
+            class="btn btn-secondary"
+            title="Importar menú semanal desde archivo JSON"
+            aria-label="Importar archivo JSON"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+              />
+            </svg>
+            <span class="btn-label-desktop">Importar JSON</span>
+          </button>
+
+          <button
+            id="btnClearAll"
+            type="button"
+            class="btn btn-danger-soft"
+            title="Reiniciar todos los días de la semana"
+            aria-label="Limpiar semana"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
+            </svg>
+            <span class="btn-label-desktop">Limpiar</span>
+          </button>
+
+          <div class="header-divider" aria-hidden="true"></div>
+
+          <button
+            id="btnExportJsonHeader"
+            type="button"
+            class="btn btn-primary"
+            title="Descargar menú semanal en formato JSON"
+            aria-label="Exportar JSON"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+              />
+            </svg>
+            <span>Exportar JSON</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- KPIs -->
+      <section aria-label="Indicadores del menú semanal" class="kpi-grid no-print">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Días completos</span>
+            <span class="kpi-badge kpi-badge--emerald">L–D</span>
+          </div>
+          <div class="kpi-body">
+            <p id="kpiCompleteDays" class="kpi-value kpi-value--emerald">0 / 7</p>
+            <p id="kpiOpenDaysHint" class="kpi-hint">7 días con menú esta semana</p>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Platos cubiertos</span>
+            <span class="kpi-badge kpi-badge--indigo">9 / día</span>
+          </div>
+          <div class="kpi-body">
+            <p id="kpiFilledDishes" class="kpi-value">0 / 63</p>
+            <p id="kpiSidesHint" class="kpi-hint">0 días con acompañamiento</p>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Menú del día</span>
+            <span id="kpiCurrencyBadge" class="kpi-badge kpi-badge--amber">€</span>
+          </div>
+          <div class="kpi-body">
+            <p id="kpiMenuPrice" class="kpi-value kpi-value--amber">14,50 €</p>
+            <p class="kpi-hint">Primero + Segundo</p>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-card--highlight">
+          <div class="kpi-top">
+            <span>Plato combinado</span>
+            <span class="kpi-badge kpi-badge--violet">PVP</span>
+          </div>
+          <div class="kpi-body">
+            <p id="kpiComboPrice" class="kpi-value kpi-value--violet">11,50 €</p>
+            <p id="kpiComboNote" class="kpi-hint">Con acompañamiento del día</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 1: Datos generales de la semana -->
+      <section aria-labelledby="sectionMetaTitle" class="panel no-print">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-dot panel-dot--amber" aria-hidden="true"></span>
+            <div>
+              <h2 id="sectionMetaTitle" class="panel-title">Datos generales de la semana</h2>
+              <p class="panel-subtitle">
+                Semana de lunes a domingo, tarifas del menú y nota general de servicio
+              </p>
+            </div>
+          </div>
+          <span id="weekRangeBadge" class="range-pill">Lun --/-- – Dom --/--</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="meta-grid">
+            <div class="field">
+              <label for="weekStartInput" class="field-label">Inicio de semana (lunes)</label>
+              <input
+                id="weekStartInput"
+                type="date"
+                class="input input-mono"
+              >
+            </div>
+
+            <div class="field">
+              <label for="menuTitleInput" class="field-label">Título del menú</label>
+              <input
+                id="menuTitleInput"
+                type="text"
+                placeholder="Ej: Menú Semanal de Temporada"
+                class="input"
+              >
+            </div>
+
+            <div class="field meta-grid-wide">
+              <label for="menuIncludesInput" class="field-label">Nota de servicio (pan, bebida, postre…)</label>
+              <input
+                id="menuIncludesInput"
+                type="text"
+                placeholder="Ej: Incluye pan, bebida y postre o café"
+                class="input"
+              >
+            </div>
+          </div>
+
+          <div class="sunken-box">
+            <div class="field">
+              <label for="menuPriceInput" class="field-label">Precio menú del día</label>
+              <input
+                id="menuPriceInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="14,50"
+                class="input-sunken"
+              >
+            </div>
+
+            <div class="field">
+              <label for="comboPriceInput" class="field-label">Precio plato combinado</label>
+              <input
+                id="comboPriceInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="11,50"
+                class="input-highlight"
+              >
+            </div>
+
+            <div class="field">
+              <label for="currencySelect" class="field-label">Divisa</label>
+              <select id="currencySelect" class="input-sunken">
+                <option value="€">EUR (€)</option>
+                <option value="$">USD ($)</option>
+                <option value="£">GBP (£)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 2: Editor semanal + Vista resumen -->
+      <section aria-labelledby="sectionEditorTitle" class="panel print-shadow-none">
+        <div class="panel-header no-print">
+          <div class="panel-title-wrap">
+            <span class="panel-dot" aria-hidden="true"></span>
+            <div>
+              <h2 id="sectionEditorTitle" class="panel-title">Planificación de lunes a domingo</h2>
+              <p class="panel-subtitle">
+                3 primeros, 3 segundos, 3 platos combinados y acompañamientos por día
+              </p>
+            </div>
+          </div>
+
+          <div class="segmented-control" role="group" aria-label="Modo de visualización">
+            <button
+              id="btnViewEditor"
+              type="button"
+              class="segmented-btn is-active"
+              aria-pressed="true"
+            >
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+              </svg>
+              <span>Editar por día</span>
+            </button>
+            <button
+              id="btnViewSummary"
+              type="button"
+              class="segmented-btn"
+              aria-pressed="false"
+            >
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                />
+              </svg>
+              <span>Resumen semanal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modo Editar por día -->
+        <div id="editorViewContainer" class="panel-body no-print">
+          <div id="dayTabsList" class="day-tabs" role="tablist" aria-label="Días de la semana"></div>
+
+          <div class="day-toolbar">
+            <div class="day-heading">
+              <h3 id="activeDayTitle" class="day-title">Lunes</h3>
+              <span id="activeDayDateBadge" class="day-date-badge">--/--</span>
+            </div>
+
+            <div class="day-toolbar-actions">
+              <div id="dayModeSwitch" class="day-mode-switch" role="group" aria-label="Estado del día">
+                <button
+                  id="btnModeMenu"
+                  type="button"
+                  class="day-mode-btn day-mode-btn--menu is-active"
+                  data-day-mode="menu"
+                  aria-pressed="true"
+                >
+                  <span class="day-mode-dot day-mode-dot--menu" aria-hidden="true"></span>
+                  <span>Con menú</span>
+                </button>
+                <button
+                  id="btnModeNoMenu"
+                  type="button"
+                  class="day-mode-btn day-mode-btn--no-menu"
+                  data-day-mode="no_menu"
+                  aria-pressed="false"
+                >
+                  <span class="day-mode-dot day-mode-dot--no-menu" aria-hidden="true"></span>
+                  <span>Sin menú</span>
+                </button>
+                <button
+                  id="btnModeClosed"
+                  type="button"
+                  class="day-mode-btn day-mode-btn--closed"
+                  data-day-mode="closed"
+                  aria-pressed="false"
+                >
+                  <span class="day-mode-dot day-mode-dot--closed" aria-hidden="true"></span>
+                  <span>Cerrado</span>
+                </button>
+              </div>
+
+              <div class="copy-day-group">
+                <select
+                  id="copyFromDaySelect"
+                  class="select select-compact"
+                  aria-label="Copiar platos desde otro día"
+                ></select>
+                <button
+                  id="btnCopyFromDay"
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                >
+                  Copiar aquí
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="dayStatusBanner" class="status-banner hidden" role="status">
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              style="flex-shrink: 0; margin-top: 2px;"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div>
+              <p id="dayStatusBannerTitle" class="status-banner-title">Día marcado como cerrado / descanso</p>
+              <p id="dayStatusBannerText" class="status-banner-text">
+                Los platos guardados se conservan ocultos sin perderse. Selecciona «Con menú» para volver a editarlos.
+              </p>
+            </div>
+          </div>
+
+          <div id="dayEditorFields" class="day-editor-fields">
+            <div class="courses-grid">
+              <!-- Primeros -->
+              <div class="course-card">
+                <div class="course-header">
+                  <h4 class="course-title">Primeros platos (3)</h4>
+                  <span class="course-pill course-pill--violet">1.º Tiempo</span>
+                </div>
+                <div class="dish-list">
+                  <div class="dish-row">
+                    <span class="dish-index" aria-hidden="true">01</span>
+                    <input
+                      id="primero1"
+                      type="text"
+                      placeholder="Primer plato 1..."
+                      aria-label="Primer plato 1"
+                      class="input"
+                    >
+                  </div>
+                  <div class="dish-row">
+                    <span class="dish-index" aria-hidden="true">02</span>
+                    <input
+                      id="primero2"
+                      type="text"
+                      placeholder="Primer plato 2..."
+                      aria-label="Primer plato 2"
+                      class="input"
+                    >
+                  </div>
+                  <div class="dish-row">
+                    <span class="dish-index" aria-hidden="true">03</span>
+                    <input
+                      id="primero3"
+                      type="text"
+                      placeholder="Primer plato 3..."
+                      aria-label="Primer plato 3"
+                      class="input"
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- Segundos -->
+              <div class="course-card">
+                <div class="course-header">
+                  <h4 class="course-title">Segundos platos (3)</h4>
+                  <span class="course-pill course-pill--violet">2.º Tiempo</span>
+                </div>
+                <div class="dish-list">
+                  <div class="dish-row">
+                    <span class="dish-index" aria-hidden="true">01</span>
+                    <input
+                      id="segundo1"
+                      type="text"
+                      placeholder="Segundo plato 1..."
+                      aria-label="Segundo plato 1"
+                      class="input"
+                    >
+                  </div>
+                  <div class="dish-row">
+                    <span class="dish-index" aria-hidden="true">02</span>
+                    <input
+                      id="segundo2"
+                      type="text"
+                      placeholder="Segundo plato 2..."
+                      aria-label="Segundo plato 2"
+                      class="input"
+                    >
+                  </div>
+                  <div class="dish-row">
+                    <span class="dish-index" aria-hidden="true">03</span>
+                    <input
+                      id="segundo3"
+                      type="text"
+                      placeholder="Segundo plato 3..."
+                      aria-label="Segundo plato 3"
+                      class="input"
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Platos combinados -->
+            <div class="course-card course-card--combo" style="margin-top: 1rem;">
+              <div class="course-header">
+                <h4 class="course-title">Platos combinados (3)</h4>
+                <span class="course-pill">Con acompañamiento del día</span>
+              </div>
+              <div class="dish-list">
+                <div class="dish-row">
+                  <span class="dish-index" aria-hidden="true">01</span>
+                  <input
+                    id="combinado1"
+                    type="text"
+                    placeholder="Plato combinado 1..."
+                    aria-label="Plato combinado 1"
+                    class="input"
+                  >
+                </div>
+                <div class="dish-row">
+                  <span class="dish-index" aria-hidden="true">02</span>
+                  <input
+                    id="combinado2"
+                    type="text"
+                    placeholder="Plato combinado 2..."
+                    aria-label="Plato combinado 2"
+                    class="input"
+                  >
+                </div>
+                <div class="dish-row">
+                  <span class="dish-index" aria-hidden="true">03</span>
+                  <input
+                    id="combinado3"
+                    type="text"
+                    placeholder="Plato combinado 3..."
+                    aria-label="Plato combinado 3"
+                    class="input"
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Acompañamientos del día -->
+            <div class="sides-box" style="margin-top: 1rem;">
+              <div class="course-header">
+                <div>
+                  <h4 class="course-title">Acompañamientos del día</h4>
+                  <p class="panel-subtitle">
+                    Aplican exclusivamente a los tres platos combinados de este día
+                  </p>
+                </div>
+                <button
+                  id="btnApplySidesAll"
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                >
+                  Copiar a toda la semana
+                </button>
+              </div>
+
+              <div class="sides-add-row">
+                <input
+                  id="newSideInput"
+                  type="text"
+                  placeholder="Añadir acompañamiento (ej: Patatas fritas caseras)..."
+                  aria-label="Nuevo acompañamiento"
+                  class="input"
+                >
+                <button id="btnAddSide" type="button" class="btn btn-amber">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  <span>Añadir</span>
+                </button>
+              </div>
+
+              <div id="sidesChipsList" class="chips-list" aria-live="polite"></div>
+              <p id="sidesEmptyText" class="sides-empty">
+                Aún no hay acompañamientos para este día. Escribe uno o elige una sugerencia rápida.
+              </p>
+
+              <div class="suggestions-row">
+                <span class="suggestions-label">Sugerencias rápidas:</span>
+                <div id="sidesSuggestionsList" class="chips-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modo Resumen semanal (también usado automáticamente al imprimir) -->
+        <div
+          id="summaryViewContainer"
+          class="panel-body is-hidden-screen print-only-summary"
+        >
+          <div class="summary-panel-meta">
+            <div>
+              <h3 id="summaryTitle" class="summary-week-title">Menú Semanal</h3>
+              <p id="summaryRange" class="summary-day-date" style="margin: 0.15rem 0 0;"></p>
+              <p id="summaryNote" class="summary-week-note"></p>
+            </div>
+            <div class="summary-prices">
+              <div class="summary-price-badge">
+                Menú del día <strong id="summaryMenuPrice">14,50 €</strong>
+              </div>
+              <div class="summary-price-badge">
+                Plato combinado <strong id="summaryComboPrice">11,50 €</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="summaryDaysGrid" class="summary-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra rápida móvil (< md) -->
+    <nav aria-label="Acciones rápidas móviles" class="mobile-bar no-print">
+      <button id="btnMobileToggleView" type="button" class="btn btn-amber">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 10h16M4 14h16M4 18h16"
+          />
+        </svg>
+        <span id="mobileToggleViewLabel">Resumen</span>
+      </button>
+
+      <button id="btnMobileImport" type="button" class="btn btn-secondary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+          />
+        </svg>
+        <span>Importar</span>
+      </button>
+
+      <button id="btnMobileExport" type="button" class="btn btn-primary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+          />
+        </svg>
+        <span>Exportar</span>
+      </button>
+    </nav>
+
+    <!-- Selector oculto para importar JSON -->
+    <input
+      id="fileImportInput"
+      type="file"
+      accept=".json,application/json"
+      class="hidden"
+    >
+
+    <!-- Notificaciones toast -->
+    <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+    <!-- Modal propio de confirmación -->
+    <div
+      id="clearModal"
+      class="modal-backdrop hidden no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="clearModalTitle"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-icon" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h3 id="clearModalTitle" class="modal-title">¿Reiniciar menú semanal?</h3>
+            <p class="modal-desc">
+              Se vaciarán los platos y acompañamientos de los siete días de la semana actual.
+            </p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btnCancelClear" type="button" class="btn btn-ghost">Cancelar</button>
+          <button id="btnConfirmClear" type="button" class="btn btn-danger">Sí, limpiar semana</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
