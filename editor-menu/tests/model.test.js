@@ -2,6 +2,20 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const Model = require("../js/model.js");
 
+test("expone constantes públicas DAYS, DAY_MODES y SUGGESTED_SIDES", () => {
+  assert.equal(Array.isArray(Model.DAYS), true);
+  assert.equal(Model.DAYS.length, 7);
+  assert.equal(Model.DAYS[0].key, "lunes");
+  assert.equal(Model.DAYS[6].key, "domingo");
+  assert.deepEqual(Model.DAY_MODES, {
+    MENU: "menu",
+    NO_MENU: "no_menu",
+    CLOSED: "closed",
+  });
+  assert.equal(Array.isArray(Model.SUGGESTED_SIDES), true);
+  assert.ok(Model.SUGGESTED_SIDES.length > 0);
+});
+
 test("getMondayISO normaliza lunes, miércoles, domingo y cambios de mes/año", () => {
   assert.equal(Model.getMondayISO("2026-12-07"), "2026-12-07"); // Lunes
   assert.equal(Model.getMondayISO("2026-12-09"), "2026-12-07"); // Miércoles
@@ -28,6 +42,9 @@ test("createEmptyWeek genera estructura válida con 7 días vacíos", () => {
   const week = Model.createEmptyWeek("2026-12-09");
   assert.equal(week.schemaVersion, 1);
   assert.equal(week.meta.weekStart, "2026-12-07");
+  assert.equal(week.meta.menuPrice, "14,50");
+  assert.equal(week.meta.firstOnlyPrice, "8,50");
+  assert.equal(week.meta.comboPrice, "11,50");
   assert.equal(Object.keys(week.days).length, 7);
   assert.deepEqual(week.days.lunes, {
     mode: "menu",
@@ -169,7 +186,12 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
   assert.equal(Model.normalizeWeek({ days: { otro: {} } }).ok, false);
 
   const partial = Model.normalizeWeek({
-    meta: { weekStart: "2026-12-10", title: "  Carta   ", menuPrice: "15,00" },
+    meta: {
+      weekStart: "2026-12-10",
+      title: "  Carta   ",
+      menuPrice: "15,00",
+      firstOnlyPrice: "9,20",
+    },
     days: {
       lunes: {
         primeros: ["Sopa"],
@@ -181,13 +203,14 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
 
   assert.equal(partial.ok, true);
   assert.equal(partial.data.meta.weekStart, "2026-12-07");
+  assert.equal(partial.data.meta.firstOnlyPrice, "9,20");
   assert.deepEqual(partial.data.days.lunes.primeros, ["Sopa", "", ""]);
   assert.deepEqual(partial.data.days.lunes.segundos, ["Pollo", "", ""]);
   assert.deepEqual(partial.data.days.lunes.combinados, ["", "", ""]);
   assert.deepEqual(partial.data.days.lunes.acompanamientos, ["Patatas", "Arroz"]);
   assert.equal(partial.data.days.martes.mode, "menu");
 
-  // Migración desde formato antiguo con `combinado` único y `closed` booleano
+  // Migración desde formato antiguo con `combinado` único, `closed` booleano y sin `firstOnlyPrice`
   const legacy = Model.normalizeWeek({
     days: {
       lunes: {
@@ -203,6 +226,7 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
     },
   });
   assert.equal(legacy.ok, true);
+  assert.equal(legacy.data.meta.firstOnlyPrice, "8,50");
   assert.equal(legacy.data.days.lunes.mode, "menu");
   assert.deepEqual(legacy.data.days.lunes.combinados, [
     "Escalope con huevo",

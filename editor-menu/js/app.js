@@ -57,6 +57,7 @@
     el("menuTitleInput").value = meta.title;
     el("menuIncludesInput").value = meta.includesNote;
     el("menuPriceInput").value = meta.menuPrice;
+    el("firstOnlyPriceInput").value = meta.firstOnlyPrice;
     el("comboPriceInput").value = meta.comboPrice;
     el("currencySelect").value = meta.currency;
     el("weekRangeBadge").textContent = range.label;
@@ -82,6 +83,10 @@
 
     el("kpiCurrencyBadge").textContent = meta.currency;
     el("kpiMenuPrice").textContent = formatPriceDisplay(meta.menuPrice, meta.currency);
+    el("kpiFirstOnlyPrice").textContent = formatPriceDisplay(
+      meta.firstOnlyPrice,
+      meta.currency,
+    );
     el("kpiComboPrice").textContent = formatPriceDisplay(meta.comboPrice, meta.currency);
     el("kpiComboNote").textContent =
       (meta.includesNote || "").trim() || "Con acompañamiento del día";
@@ -297,6 +302,10 @@
     el("summaryRange").textContent = range.label;
     el("summaryNote").textContent = (meta.includesNote || "").trim();
     el("summaryMenuPrice").textContent = formatPriceDisplay(meta.menuPrice, meta.currency);
+    el("summaryFirstOnlyPrice").textContent = formatPriceDisplay(
+      meta.firstOnlyPrice,
+      meta.currency,
+    );
     el("summaryComboPrice").textContent = formatPriceDisplay(meta.comboPrice, meta.currency);
 
     const grid = el("summaryDaysGrid");
@@ -457,6 +466,7 @@
       ["menuTitleInput", "title"],
       ["menuIncludesInput", "includesNote"],
       ["menuPriceInput", "menuPrice"],
+      ["firstOnlyPriceInput", "firstOnlyPrice"],
       ["comboPriceInput", "comboPrice"],
     ];
 

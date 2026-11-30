@@ -57,6 +57,7 @@
   const DEFAULT_META = {
     title: "Menú Semanal",
     menuPrice: "14,50",
+    firstOnlyPrice: "8,50",
     comboPrice: "11,50",
     currency: "€",
     includesNote: "Incluye pan, bebida y postre o café",
@@ -251,6 +252,7 @@
         weekStart,
         title: DEFAULT_META.title,
         menuPrice: DEFAULT_META.menuPrice,
+        firstOnlyPrice: DEFAULT_META.firstOnlyPrice,
         comboPrice: DEFAULT_META.comboPrice,
         currency: DEFAULT_META.currency,
         includesNote: DEFAULT_META.includesNote,
@@ -331,6 +333,9 @@
       menuPrice: typeof rawMeta.menuPrice === "string"
         ? rawMeta.menuPrice
         : DEFAULT_META.menuPrice,
+      firstOnlyPrice: typeof rawMeta.firstOnlyPrice === "string"
+        ? rawMeta.firstOnlyPrice
+        : DEFAULT_META.firstOnlyPrice,
       comboPrice: typeof rawMeta.comboPrice === "string"
         ? rawMeta.comboPrice
         : DEFAULT_META.comboPrice,
@@ -476,6 +481,7 @@
     const base = createEmptyWeek(weekStartIso);
     base.meta.title = "Menú de Temporada";
     base.meta.menuPrice = "14,50";
+    base.meta.firstOnlyPrice = "8,50";
     base.meta.comboPrice = "11,50";
     base.meta.includesNote = "Incluye pan de masa madre, bebida y postre casero o café";
 
@@ -624,6 +630,7 @@
     SEGUNDOS_COUNT,
     COMBINADOS_COUNT,
     DAY_MODES,
+    DAYS,
     SUGGESTED_SIDES,
     parseISODate,
     formatISODate,

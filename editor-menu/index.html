@@ -158,6 +158,17 @@
           </div>
         </div>
 
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Solo primero</span>
+            <span class="kpi-badge kpi-badge--indigo">1.º</span>
+          </div>
+          <div class="kpi-body">
+            <p id="kpiFirstOnlyPrice" class="kpi-value">8,50 €</p>
+            <p class="kpi-hint">Solo primer plato</p>
+          </div>
+        </div>
+
         <div class="kpi-card kpi-card--highlight">
           <div class="kpi-top">
             <span>Plato combinado</span>
@@ -219,12 +230,23 @@
 
           <div class="sunken-box">
             <div class="field">
-              <label for="menuPriceInput" class="field-label">Precio menú del día</label>
+              <label for="menuPriceInput" class="field-label">Precio menú completo</label>
               <input
                 id="menuPriceInput"
                 type="text"
                 inputmode="decimal"
                 placeholder="14,50"
+                class="input-sunken"
+              >
+            </div>
+
+            <div class="field">
+              <label for="firstOnlyPriceInput" class="field-label">Precio solo primero</label>
+              <input
+                id="firstOnlyPriceInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="8,50"
                 class="input-sunken"
               >
             </div>
@@ -575,7 +597,10 @@
             </div>
             <div class="summary-prices">
               <div class="summary-price-badge">
-                Menú del día <strong id="summaryMenuPrice">14,50 €</strong>
+                Menú completo <strong id="summaryMenuPrice">14,50 €</strong>
+              </div>
+              <div class="summary-price-badge">
+                Solo primero <strong id="summaryFirstOnlyPrice">8,50 €</strong>
               </div>
               <div class="summary-price-badge">
                 Plato combinado <strong id="summaryComboPrice">11,50 €</strong>

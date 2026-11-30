@@ -21,8 +21,8 @@ preparado para su futura integración dentro de la suite de **Escandallos**.
   - **Acompañamientos por día** (lista reutilizable y editable que aplica
     exclusivamente a los platos combinados de ese día).
 - Incluir metadatos semanales: fecha de inicio (normalizada a lunes), título del
-  menú, precio de menú del día, precio de plato combinado, moneda y nota general
-  (pan, bebida, postre o café).
+  menú, precio de menú completo, precio de solo primero, precio de plato
+  combinado, moneda y nota general (pan, bebida, postre o café).
 - Permitir la edición cómoda por pestañas (`Lun`–`Dom`) y una **vista resumen
   semanal** pensada también para impresión limpia.
 - La generación del menú en **PDF** y la selección desde el catálogo de
@@ -64,6 +64,7 @@ abriendo `index.html` directamente desde disco (`file://`).
     "weekStart": "2026-12-07",
     "title": "Menú Semanal",
     "menuPrice": "14,50",
+    "firstOnlyPrice": "8,50",
     "comboPrice": "11,50",
     "currency": "€",
     "includesNote": "Incluye pan, bebida y postre o café"
@@ -110,9 +111,9 @@ abriendo `index.html` directamente desde disco (`file://`).
 1. **Cabecera _sticky_**: marca **Menú** `Semanal` (`Suite Escandallos`) y
    acciones globales: **Demo**, **Importar JSON**, **Limpiar** (con modal de
    confirmación propio, sin `window.confirm`) y CTA primario **Exportar JSON**.
-2. **Resumen KPI superior (4 tarjetas)**: días completos sobre días abiertos,
-   platos cubiertos, precio de menú del día y precio de plato combinado (tarjeta
-   destacada lavanda-violeta).
+2. **Resumen KPI superior (5 tarjetas)**: días completos sobre días con menú,
+   platos cubiertos, precio de menú completo, precio de solo primero y precio de
+   plato combinado (tarjeta destacada lavanda-violeta).
 3. **Datos generales de la semana**: selector de semana con rango calculado
    (`Lun DD/MM – Dom DD/MM`), título, nota general y caja hundida de precios.
 4. **Editor semanal conmutador (`Editar por día` | `Resumen semanal`)**:

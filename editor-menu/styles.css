@@ -1486,8 +1486,12 @@ input[type="number"] {
     grid-column: span 2;
   }
 
-  .sunken-box {
+  .kpi-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sunken-box {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 1.25rem;
   }
 
@@ -1532,6 +1536,10 @@ input[type="number"] {
   }
 
   .kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .sunken-box {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
