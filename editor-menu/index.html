@@ -8,12 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
       rel="stylesheet"
     >
     <link rel="stylesheet" href="styles.css">
     <script src="js/model.js" defer></script>
     <script src="js/storage.js" defer></script>
+    <script src="js/pdf.js" defer></script>
     <script src="js/app.js" defer></script>
   </head>
   <body>
@@ -46,24 +47,6 @@
 
         <div class="header-actions">
           <button
-            id="btnLoadDemo"
-            type="button"
-            class="btn btn-secondary btn-icon-only"
-            title="Cargar semana de ejemplo"
-            aria-label="Cargar semana de ejemplo"
-          >
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
-              />
-            </svg>
-            <span class="btn-label-desktop">Demo</span>
-          </button>
-
-          <button
             id="btnImportJsonHeader"
             type="button"
             class="btn btn-secondary"
@@ -78,7 +61,7 @@
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
               />
             </svg>
-            <span class="btn-label-desktop">Importar JSON</span>
+            <span class="btn-label-desktop">Importar</span>
           </button>
 
           <button
@@ -117,6 +100,24 @@
               />
             </svg>
             <span>Exportar JSON</span>
+          </button>
+
+          <button
+            id="btnPreviewPdfHeader"
+            type="button"
+            class="btn btn-amber"
+            title="Previsualizar y generar menú semanal en PDF para clientes"
+            aria-label="Generar PDF"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+              />
+            </svg>
+            <span>Generar PDF</span>
           </button>
         </div>
       </div>
@@ -208,6 +209,16 @@
             </div>
 
             <div class="field">
+              <label for="restaurantNameInput" class="field-label">Nombre del restaurante (opcional)</label>
+              <input
+                id="restaurantNameInput"
+                type="text"
+                placeholder="Ej: Restaurante La Mesa"
+                class="input"
+              >
+            </div>
+
+            <div class="field">
               <label for="menuTitleInput" class="field-label">Título del menú</label>
               <input
                 id="menuTitleInput"
@@ -217,7 +228,7 @@
               >
             </div>
 
-            <div class="field meta-grid-wide">
+            <div class="field">
               <label for="menuIncludesInput" class="field-label">Nota de servicio (pan, bebida, postre…)</label>
               <input
                 id="menuIncludesInput"
@@ -615,7 +626,7 @@
 
     <!-- Barra rápida móvil (< md) -->
     <nav aria-label="Acciones rápidas móviles" class="mobile-bar no-print">
-      <button id="btnMobileToggleView" type="button" class="btn btn-amber">
+      <button id="btnMobileToggleView" type="button" class="btn btn-secondary">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path
             stroke-linecap="round"
@@ -650,6 +661,18 @@
         </svg>
         <span>Exportar</span>
       </button>
+
+      <button id="btnMobilePdf" type="button" class="btn btn-amber">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+          />
+        </svg>
+        <span>PDF</span>
+      </button>
     </nav>
 
     <!-- Selector oculto para importar JSON -->
@@ -662,6 +685,43 @@
 
     <!-- Notificaciones toast -->
     <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+    <!-- Modal de vista previa PDF para clientes -->
+    <div
+      id="pdfPreviewModal"
+      class="modal-backdrop hidden no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pdfModalTitle"
+    >
+      <div class="modal-dialog modal-dialog--preview">
+        <div class="pdf-preview-head">
+          <div>
+            <h3 id="pdfModalTitle" class="modal-title">Vista previa del menú en PDF (A4 vertical)</h3>
+            <p class="modal-desc">
+              El diálogo del navegador permite elegir «Guardar como PDF» o imprimir directamente.
+            </p>
+          </div>
+          <div class="pdf-preview-actions">
+            <button id="btnClosePdfPreview" type="button" class="btn btn-ghost">Cerrar</button>
+            <button id="btnPrintPdf" type="button" class="btn btn-amber">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                />
+              </svg>
+              <span>Guardar PDF / Imprimir</span>
+            </button>
+          </div>
+        </div>
+        <div class="pdf-preview-stage">
+          <div id="pdfPreviewHost"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Modal propio de confirmación -->
     <div
@@ -696,5 +756,8 @@
         </div>
       </div>
     </div>
+
+    <!-- Contenedor exclusivo de impresión A4 -->
+    <div id="pdfPrintRoot" class="pdf-print-root" aria-hidden="true"></div>
   </body>
 </html>

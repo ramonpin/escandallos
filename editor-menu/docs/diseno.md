@@ -20,14 +20,16 @@ preparado para su futura integración dentro de la suite de **Escandallos**.
   - **3 platos combinados** (con acompañamiento del día).
   - **Acompañamientos por día** (lista reutilizable y editable que aplica
     exclusivamente a los platos combinados de ese día).
-- Incluir metadatos semanales: fecha de inicio (normalizada a lunes), título del
-  menú, precio de menú completo, precio de solo primero, precio de plato
-  combinado, moneda y nota general (pan, bebida, postre o café).
-- Permitir la edición cómoda por pestañas (`Lun`–`Dom`) y una **vista resumen
-  semanal** pensada también para impresión limpia.
-- La generación del menú en **PDF** y la selección desde el catálogo de
-  **Escandallos** quedan fuera de esta fase y se definen los puntos de extensión
-  para incorporarlas más adelante.
+- Incluir metadatos semanales: fecha de inicio (normalizada a lunes), nombre del
+  restaurante (opcional), título del menú, precio de menú completo, precio de
+  solo primero, precio de plato combinado, moneda y nota general (pan, bebida,
+  postre o café).
+- Permitir la edición cómoda por pestañas (`Lun`–`Dom`), una **vista resumen
+  semanal** y la **generación del menú semanal en PDF (A4 vertical)** con
+  estética editorial gastronómica para clientes, mostrando todas las opciones y
+  precios.
+- La selección de platos desde el catálogo de **Escandallos** queda fuera de
+  esta fase y se mantiene preparada como punto de extensión.
 
 ---
 
@@ -45,7 +47,8 @@ abriendo `index.html` directamente desde disco (`file://`).
 ├── js/
 │   ├── model.js        # Esquema versionado, fechas L–D, métricas, validación y demo (sin DOM)
 │   ├── storage.js      # Autoguardado localStorage + importar/exportar JSON
-│   └── app.js          # Controlador UI: pestañas L–D, vista resumen, modal y toasts
+│   ├── pdf.js          # Plantilla editorial gastronómica A4 vertical y flujo de impresión PDF
+│   └── app.js          # Controlador UI: pestañas L–D, vista resumen, vista previa PDF y toasts
 ├── tests/
 │   └── model.test.js   # Pruebas unitarias de la lógica de dominio (node --test)
 └── docs/
@@ -62,6 +65,7 @@ abriendo `index.html` directamente desde disco (`file://`).
   "schemaVersion": 1,
   "meta": {
     "weekStart": "2026-12-07",
+    "restaurantName": "",
     "title": "Menú Semanal",
     "menuPrice": "14,50",
     "firstOnlyPrice": "8,50",
@@ -109,13 +113,14 @@ abriendo `index.html` directamente desde disco (`file://`).
 ## 4. Flujo de interfaz
 
 1. **Cabecera _sticky_**: marca **Menú** `Semanal` (`Suite Escandallos`) y
-   acciones globales: **Demo**, **Importar JSON**, **Limpiar** (con modal de
-   confirmación propio, sin `window.confirm`) y CTA primario **Exportar JSON**.
+   acciones globales: **Importar**, **Limpiar** (con modal de confirmación
+   propio, sin `window.confirm`), **Exportar JSON** y **Generar PDF**.
 2. **Resumen KPI superior (5 tarjetas)**: días completos sobre días con menú,
    platos cubiertos, precio de menú completo, precio de solo primero y precio de
    plato combinado (tarjeta destacada lavanda-violeta).
 3. **Datos generales de la semana**: selector de semana con rango calculado
-   (`Lun DD/MM – Dom DD/MM`), título, nota general y caja hundida de precios.
+   (`Lun DD/MM – Dom DD/MM`), nombre opcional del restaurante, título, nota
+   general y caja hundida de precios.
 4. **Editor semanal conmutador (`Editar por día` | `Resumen semanal`)**:
    - **Editar por día**: barra de 7 pestañas (`Lun`–`Dom`) con indicador de
      estado, selector de estado del día (`Con menú` / `Sin menú` / `Cerrado`),
@@ -123,19 +128,22 @@ abriendo `index.html` directamente desde disco (`file://`).
      platos combinados (3) y gestor de acompañamientos con sugerencias rápidas y
      acción _Aplicar a toda la semana_.
    - **Resumen semanal**: vista panorámica de los 7 días ordenados; al pulsar
-     cualquier día se abre en el editor. En `@media print` se muestra
-     automáticamente en modo claro.
-5. **Barra móvil inferior (`< md`)**: accesos rápidos para alternar vista,
-   importar y exportar JSON.
+     cualquier día se abre en el editor.
+5. **Generación de menú para clientes en PDF (`js/pdf.js`)**:
+   - Vista previa fiel en A4 vertical dentro de un modal y generación vía
+     `window.print()` + `@page` (100% _offline_, sugiriendo el nombre
+     `menu-semanal-YYYY-MM-DD`).
+   - Presentación editorial gastronómica clásica (cabecera opcional del
+     restaurante, título en serifa, bloque destacado de **Opciones y precios**
+     con Menú completo, Solo primer plato y Plato combinado, y bloques diarios
+     protegidos con `break-inside: avoid`).
+6. **Barra móvil inferior (`< md`)**: accesos rápidos para alternar vista,
+   importar, exportar JSON y abrir el PDF.
 
 ---
 
 ## 5. Puntos de extensión futuros
 
-- **Generación de PDF**: podrá consumir directamente el objeto validado por
-  `MenuSuite.Model.normalizeWeek()` (que incluye `meta`, `days` y las fechas
-  calculadas por `getWeekDateRange(meta.weekStart)`), añadiendo un botón en la
-  cabecera conectado al futuro módulo `js/pdf.js`.
 - **Integración con la suite Escandallos**: los platos se almacenan por ahora
   como cadenas simples; en una versión futura (`schemaVersion: 2` o propiedades
   adicionales compatibles) cada entrada podrá enlazar un `recipeId` / ficha de

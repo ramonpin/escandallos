@@ -3,6 +3,7 @@
 
   const Model = root.MenuSuite.Model;
   const Storage = root.MenuSuite.Storage;
+  const Pdf = root.MenuSuite.Pdf;
 
   const state = {
     week: Storage.loadWeek(),
@@ -54,6 +55,7 @@
     const range = Model.getWeekDateRange(meta.weekStart);
 
     el("weekStartInput").value = meta.weekStart;
+    el("restaurantNameInput").value = meta.restaurantName || "";
     el("menuTitleInput").value = meta.title;
     el("menuIncludesInput").value = meta.includesNote;
     el("menuPriceInput").value = meta.menuPrice;
@@ -395,6 +397,20 @@
     el("mobileToggleViewLabel").textContent = isEditor ? "Resumen" : "Editar";
   }
 
+  function renderPdfOutputs() {
+    Pdf.renderSheet(el("pdfPrintRoot"), state.week);
+    if (!el("pdfPreviewModal").classList.contains("hidden")) {
+      Pdf.renderSheet(el("pdfPreviewHost"), state.week);
+    }
+  }
+
+  function refreshDerivedViews() {
+    renderKPIs();
+    renderDayTabs();
+    renderSummaryView();
+    renderPdfOutputs();
+  }
+
   function renderAll() {
     renderMetaInputs();
     renderKPIs();
@@ -402,6 +418,7 @@
     renderActiveDayEditor();
     renderSummaryView();
     renderViewMode();
+    renderPdfOutputs();
   }
 
   function setViewMode(mode) {
@@ -433,9 +450,7 @@
     el("newSideInput").value = "";
     persist();
     renderSidesSection();
-    renderDayTabs();
-    renderKPIs();
-    renderSummaryView();
+    refreshDerivedViews();
     if (keepFocus) {
       el("newSideInput").focus();
     }
@@ -450,6 +465,16 @@
     el("clearModal").classList.add("hidden");
   }
 
+  function openPdfPreview() {
+    Pdf.renderSheet(el("pdfPreviewHost"), state.week);
+    el("pdfPreviewModal").classList.remove("hidden");
+    el("btnPrintPdf").focus();
+  }
+
+  function closePdfPreview() {
+    el("pdfPreviewModal").classList.add("hidden");
+  }
+
   function bindMetaEvents() {
     el("weekStartInput").addEventListener("change", (e) => {
       const normalized = Model.getMondayISO(e.target.value);
@@ -460,9 +485,11 @@
       renderDayTabs();
       renderActiveDayEditor();
       renderSummaryView();
+      renderPdfOutputs();
     });
 
     const metaTextBindings = [
+      ["restaurantNameInput", "restaurantName"],
       ["menuTitleInput", "title"],
       ["menuIncludesInput", "includesNote"],
       ["menuPriceInput", "menuPrice"],
@@ -476,6 +503,7 @@
         persist();
         renderKPIs();
         renderSummaryView();
+        renderPdfOutputs();
       });
     }
 
@@ -484,6 +512,7 @@
       persist();
       renderKPIs();
       renderSummaryView();
+      renderPdfOutputs();
     });
   }
 
@@ -493,9 +522,7 @@
       el(id).addEventListener("input", (e) => {
         getActiveDay().primeros[index] = e.target.value;
         persist();
-        renderKPIs();
-        renderDayTabs();
-        renderSummaryView();
+        refreshDerivedViews();
       });
     });
 
@@ -504,9 +531,7 @@
       el(id).addEventListener("input", (e) => {
         getActiveDay().segundos[index] = e.target.value;
         persist();
-        renderKPIs();
-        renderDayTabs();
-        renderSummaryView();
+        refreshDerivedViews();
       });
     });
 
@@ -515,9 +540,7 @@
       el(id).addEventListener("input", (e) => {
         getActiveDay().combinados[index] = e.target.value;
         persist();
-        renderKPIs();
-        renderDayTabs();
-        renderSummaryView();
+        refreshDerivedViews();
       });
     });
   }
@@ -537,10 +560,8 @@
       if (day.mode === nextMode) return;
       day.mode = nextMode;
       persist();
-      renderKPIs();
-      renderDayTabs();
       renderActiveDayEditor();
-      renderSummaryView();
+      refreshDerivedViews();
     });
 
     el("btnCopyFromDay").addEventListener("click", () => {
@@ -574,9 +595,7 @@
       day.acompanamientos.splice(index, 1);
       persist();
       renderSidesSection();
-      renderDayTabs();
-      renderKPIs();
-      renderSummaryView();
+      refreshDerivedViews();
     });
 
     el("sidesSuggestionsList").addEventListener("click", (e) => {
@@ -589,9 +608,7 @@
       const currentSides = getActiveDay().acompanamientos;
       state.week = Model.applySidesToAllDays(state.week, currentSides);
       persist();
-      renderDayTabs();
-      renderKPIs();
-      renderSummaryView();
+      refreshDerivedViews();
       showToast(
         currentSides.length > 0
           ? "Acompañamientos aplicados a todos los días con menú."
@@ -624,13 +641,6 @@
       setViewMode("editor");
     });
 
-    el("btnLoadDemo").addEventListener("click", () => {
-      state.week = Model.createDemoWeek(state.week.meta.weekStart);
-      persist();
-      renderAll();
-      showToast("Semana de ejemplo cargada.");
-    });
-
     const triggerExport = () => {
       const filename = Storage.exportJSON(state.week);
       showToast(`Exportado ${filename}`);
@@ -644,6 +654,23 @@
     el("btnMobileExport").addEventListener("click", triggerExport);
     el("btnImportJsonHeader").addEventListener("click", triggerImport);
     el("btnMobileImport").addEventListener("click", triggerImport);
+
+    el("btnPreviewPdfHeader").addEventListener("click", openPdfPreview);
+    el("btnMobilePdf").addEventListener("click", openPdfPreview);
+    el("btnClosePdfPreview").addEventListener("click", closePdfPreview);
+    el("btnPrintPdf").addEventListener("click", () => {
+      Pdf.printWeek(state.week, el("pdfPrintRoot"));
+    });
+
+    el("pdfPreviewModal").addEventListener("click", (e) => {
+      if (e.target === el("pdfPreviewModal")) {
+        closePdfPreview();
+      }
+    });
+
+    window.addEventListener("beforeprint", () => {
+      Pdf.renderSheet(el("pdfPrintRoot"), state.week);
+    });
 
     el("fileImportInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
@@ -672,7 +699,12 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !el("clearModal").classList.contains("hidden")) {
+      if (e.key !== "Escape") return;
+      if (!el("pdfPreviewModal").classList.contains("hidden")) {
+        closePdfPreview();
+        return;
+      }
+      if (!el("clearModal").classList.contains("hidden")) {
         closeClearModal();
       }
     });

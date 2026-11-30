@@ -55,6 +55,7 @@
   ];
 
   const DEFAULT_META = {
+    restaurantName: "",
     title: "Menú Semanal",
     menuPrice: "14,50",
     firstOnlyPrice: "8,50",
@@ -160,6 +161,7 @@
       startIso,
       endIso,
       label: `Lun ${formatShortDate(startIso)} – Dom ${formatShortDate(endIso)}`,
+      longLabel: `Semana del lunes ${formatShortDate(startIso)} al domingo ${formatShortDate(endIso)}`,
       days,
     };
   }
@@ -250,6 +252,7 @@
       schemaVersion: SCHEMA_VERSION,
       meta: {
         weekStart,
+        restaurantName: DEFAULT_META.restaurantName,
         title: DEFAULT_META.title,
         menuPrice: DEFAULT_META.menuPrice,
         firstOnlyPrice: DEFAULT_META.firstOnlyPrice,
@@ -327,6 +330,9 @@
 
     const meta = {
       weekStart,
+      restaurantName: typeof rawMeta.restaurantName === "string"
+        ? rawMeta.restaurantName
+        : DEFAULT_META.restaurantName,
       title: typeof rawMeta.title === "string" && rawMeta.title.trim() !== ""
         ? rawMeta.title
         : DEFAULT_META.title,
@@ -477,8 +483,16 @@
     return `menu-semanal-${weekStart}.json`;
   }
 
+  function buildPdfDocumentTitle(week) {
+    const weekStart = getMondayISO(
+      week && week.meta ? week.meta.weekStart : undefined,
+    );
+    return `menu-semanal-${weekStart}`;
+  }
+
   function createDemoWeek(weekStartIso) {
     const base = createEmptyWeek(weekStartIso);
+    base.meta.restaurantName = "Restaurante La Mesa";
     base.meta.title = "Menú de Temporada";
     base.meta.menuPrice = "14,50";
     base.meta.firstOnlyPrice = "8,50";
@@ -650,5 +664,6 @@
     getDayStatus,
     getWeekMetrics,
     buildExportFilename,
+    buildPdfDocumentTitle,
   };
 });

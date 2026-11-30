@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Model = require("../js/model.js");
+const Pdf = require("../js/pdf.js");
 
 test("expone constantes públicas DAYS, DAY_MODES y SUGGESTED_SIDES", () => {
   assert.equal(Array.isArray(Model.DAYS), true);
@@ -31,6 +32,7 @@ test("getWeekDateRange calcula rango de lunes a domingo y los 7 días", () => {
   assert.equal(range.startIso, "2026-12-28");
   assert.equal(range.endIso, "2027-01-03");
   assert.equal(range.label, "Lun 28/12 – Dom 03/01");
+  assert.equal(range.longLabel, "Semana del lunes 28/12 al domingo 03/01");
   assert.equal(range.days.length, 7);
   assert.equal(range.days[0].key, "lunes");
   assert.equal(range.days[0].shortDate, "28/12");
@@ -42,6 +44,7 @@ test("createEmptyWeek genera estructura válida con 7 días vacíos", () => {
   const week = Model.createEmptyWeek("2026-12-09");
   assert.equal(week.schemaVersion, 1);
   assert.equal(week.meta.weekStart, "2026-12-07");
+  assert.equal(week.meta.restaurantName, "");
   assert.equal(week.meta.menuPrice, "14,50");
   assert.equal(week.meta.firstOnlyPrice, "8,50");
   assert.equal(week.meta.comboPrice, "11,50");
@@ -188,6 +191,7 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
   const partial = Model.normalizeWeek({
     meta: {
       weekStart: "2026-12-10",
+      restaurantName: "Bistró Central",
       title: "  Carta   ",
       menuPrice: "15,00",
       firstOnlyPrice: "9,20",
@@ -203,6 +207,7 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
 
   assert.equal(partial.ok, true);
   assert.equal(partial.data.meta.weekStart, "2026-12-07");
+  assert.equal(partial.data.meta.restaurantName, "Bistró Central");
   assert.equal(partial.data.meta.firstOnlyPrice, "9,20");
   assert.deepEqual(partial.data.days.lunes.primeros, ["Sopa", "", ""]);
   assert.deepEqual(partial.data.days.lunes.segundos, ["Pollo", "", ""]);
@@ -226,6 +231,7 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
     },
   });
   assert.equal(legacy.ok, true);
+  assert.equal(legacy.data.meta.restaurantName, "");
   assert.equal(legacy.data.meta.firstOnlyPrice, "8,50");
   assert.equal(legacy.data.days.lunes.mode, "menu");
   assert.deepEqual(legacy.data.days.lunes.combinados, [
@@ -237,12 +243,33 @@ test("normalizeWeek valida JSON válido, normaliza estructuras parciales y recha
   assert.equal(legacy.data.days.miercoles.mode, "no_menu");
 });
 
-test("createDemoWeek genera 7 días completos y buildExportFilename usa el lunes", () => {
+test("createDemoWeek genera 7 días completos y helpers de exportación/PDF", () => {
   const demo = Model.createDemoWeek("2026-12-10");
   const metrics = Model.getWeekMetrics(demo);
 
+  assert.equal(demo.meta.restaurantName, "Restaurante La Mesa");
   assert.equal(metrics.openDays, 7);
   assert.equal(metrics.completeDays, 7);
   assert.equal(metrics.filledDishes, 63);
   assert.equal(Model.buildExportFilename(demo), "menu-semanal-2026-12-07.json");
+  assert.equal(Model.buildPdfDocumentTitle(demo), "menu-semanal-2026-12-07");
+});
+
+test("Pdf.buildCustomerOptions expone las 3 opciones y sus precios", () => {
+  const week = Model.createDemoWeek("2026-12-07");
+  week.meta.menuPrice = "15,00";
+  week.meta.firstOnlyPrice = "9,00";
+  week.meta.comboPrice = "12,00";
+  week.meta.currency = "€";
+
+  const options = Pdf.buildCustomerOptions(week);
+  assert.equal(options.length, 3);
+  assert.deepEqual(
+    options.map((o) => [o.id, o.title, o.price]),
+    [
+      ["menu", "Menú completo", "15,00 €"],
+      ["first_only", "Solo primer plato", "9,00 €"],
+      ["combo", "Plato combinado", "12,00 €"],
+    ],
+  );
 });
