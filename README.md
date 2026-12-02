@@ -20,11 +20,13 @@ Wikilinks).
 │   ├── horarios.js      # Lógica JavaScript del planificador de horarios
 │   ├── styles.css       # Configuración Tailwind CSS v4 y estilos específicos
 │   └── despensa.json    # Despensa externa editable (insumos frecuentes, mermas, precios)
+├── editor-menu/         # Editor autónomo de menús semanales (HTML + CSS + JS vanilla)
 ├── dist/                # Directorio único de distribución (generado con `just build`)
 │   ├── index.html       # Aplicación autónoma principal para GitHub Pages
 │   ├── generador_de_escandallos_pro_para_obsidian.html # Archivo descargable
 │   ├── editor_despensa.html # SPA autónoma para editar despensa.json
 │   ├── horarios.html    # Planificador autónomo de horarios semanales
+│   ├── editor-menu.html # Editor autónomo de menús semanales
 │   ├── despensa.json    # Despensa servida desde el origen para la app
 │   └── .nojekyll        # Desactiva procesamiento Jekyll en GitHub Pages
 ├── build.py             # Script de compilación y ensamblado
@@ -117,6 +119,14 @@ Formato del archivo JSON:
 }
 ```
 
+## Editor de Menús Semanales (`editor-menu.html`)
+
+La suite incluye también el editor de cartas y menús semanales ubicado en
+`editor-menu/`. Durante la compilación (`just build`), se ensambla como un
+archivo único autónomo con CSS y JS incrustados en `dist/editor-menu.html`,
+accesible desde el botón de hoja de papel en la cabecera principal o
+directamente por URL (`/editor-menu.html` en GitHub Pages).
+
 ## Despliegue en GitHub Pages
 
 El proyecto incluye un flujo de trabajo de GitHub Actions
@@ -158,7 +168,7 @@ Y abre en tu navegador: [http://localhost:8080](http://localhost:8080).
 ```bash
 just              # Muestra las recetas disponibles
 just build        # Compila el CSS y genera los archivos en dist/
-just check        # Valida la sintaxis de JavaScript (src/app.js, src/horarios.js)
+just check        # Valida la sintaxis de JavaScript (src/ y editor-menu/js/)
 just test         # Ejecuta la batería de tests unitarios y de integración
 just serve        # Inicia servidor local en http://localhost:8080 desde dist/
 just install      # Instala dependencias npm (Tailwind CSS v4)

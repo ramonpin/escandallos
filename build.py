@@ -7,6 +7,7 @@ en un único archivo autónomo: generador_de_escandallos_pro_para_obsidian.html
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,11 @@ DIST_DESPENSA_HTML = os.path.join(DIST_DIR, "editor_despensa.html")
 HORARIOS_HTML_PATH = os.path.join(SRC_DIR, "horarios.html")
 HORARIOS_JS_PATH = os.path.join(SRC_DIR, "horarios.js")
 DIST_HORARIOS_HTML = os.path.join(DIST_DIR, "horarios.html")
+MENU_EDITOR_DIR = os.path.join(ROOT_DIR, "editor-menu")
+MENU_EDITOR_HTML_PATH = os.path.join(MENU_EDITOR_DIR, "index.html")
+MENU_EDITOR_CSS_PATH = os.path.join(MENU_EDITOR_DIR, "styles.css")
+MENU_EDITOR_JS_FILES = ("js/model.js", "js/storage.js", "js/pdf.js", "js/app.js")
+DIST_MENU_EDITOR_HTML = os.path.join(DIST_DIR, "editor-menu.html")
 
 
 def get_tailwind_cmd():
@@ -179,12 +185,63 @@ def assemble_schedule_planner(css_content):
     print(f"  - dist/horarios.html ({size_kb:.1f} KB)")
 
 
+def assemble_menu_editor(output_path=DIST_MENU_EDITOR_HTML):
+    """Ensambla editor-menu/ como un único archivo HTML autónomo."""
+    print("-> Ensamblando editor de menús semanales para dist/...")
+    with open(MENU_EDITOR_HTML_PATH, "r", encoding="utf-8") as f:
+        html = f.read()
+    with open(MENU_EDITOR_CSS_PATH, "r", encoding="utf-8") as f:
+        css_content = f.read()
+
+    css_link = '<link rel="stylesheet" href="styles.css">'
+    if css_link not in html:
+        sys.exit(f"Error: No se encontró {css_link} en editor-menu/index.html")
+    if "</style>" in css_content.lower():
+        sys.exit("Error: editor-menu/styles.css contiene '</style>', no se puede incrustar de forma segura")
+
+    html = html.replace(css_link, f"<style>\n{css_content}\n</style>", 1)
+
+    inline_scripts = []
+    for rel_js in MENU_EDITOR_JS_FILES:
+        tag = f'<script src="{rel_js}" defer></script>'
+        if tag not in html:
+            sys.exit(f"Error: No se encontró {tag} en editor-menu/index.html")
+
+        js_path = os.path.join(MENU_EDITOR_DIR, rel_js)
+        with open(js_path, "r", encoding="utf-8") as f:
+            js_content = f.read()
+        if "</script>" in js_content.lower():
+            sys.exit(f"Error: editor-menu/{rel_js} contiene '</script>', no se puede incrustar de forma segura")
+
+        html = re.sub(
+            rf"^[ \t]*{re.escape(tag)}[ \t]*\r?\n?",
+            "",
+            html,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        inline_scripts.append(f"<script>\n{js_content}\n</script>")
+
+    if "</body>" not in html:
+        sys.exit("Error: No se encontró '</body>' en editor-menu/index.html")
+
+    html = html.replace("</body>", "\n".join(inline_scripts) + "\n  </body>", 1)
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    size_kb = len(html.encode("utf-8")) / 1024
+    print(f"  - {os.path.relpath(output_path, ROOT_DIR)} ({size_kb:.1f} KB)")
+
+
 def main():
     start = time.time()
     css_content = compile_css()
     assemble_html(css_content)
     assemble_pantry_editor(css_content)
     assemble_schedule_planner(css_content)
+    assemble_menu_editor()
     elapsed = time.time() - start
     print(f"✓ Proceso completado en {elapsed:.2f}s")
 

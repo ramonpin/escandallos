@@ -12,11 +12,15 @@ install:
 build:
     @python3 build.py
 
-# Valida la sintaxis de JavaScript de src/app.js
+# Valida la sintaxis de JavaScript de src/ y editor-menu/js/
 check:
-    @echo "Verificando sintaxis de src/app.js..."
+    @echo "Verificando sintaxis de JavaScript..."
     @node --check src/app.js
     @node --check src/horarios.js
+    @node --check editor-menu/js/model.js
+    @node --check editor-menu/js/storage.js
+    @node --check editor-menu/js/pdf.js
+    @node --check editor-menu/js/app.js
     @echo "✓ Sintaxis de JavaScript válida."
 
 # Ejecuta la batería de tests unitarios y de integración
@@ -34,10 +38,10 @@ serve port="8080":
     @echo "Abre http://localhost:{{port}} en el navegador para usar la aplicación."
     @python3 -m http.server {{port}} --directory dist
 
-# Modo desarrollo: reconstruye automáticamente al modificar archivos en src/
+# Modo desarrollo: reconstruye automáticamente al modificar archivos en src/ o editor-menu/
 watch:
-    @echo "Observando cambios en src/ (pulsa Ctrl+C para detener)..."
-    @npx --yes chokidar-cli "src/**/*" -c "just build"
+    @echo "Observando cambios en src/ y editor-menu/ (pulsa Ctrl+C para detener)..."
+    @npx --yes chokidar-cli "src/**/*" "editor-menu/index.html" "editor-menu/styles.css" "editor-menu/js/**/*.js" -c "just build"
 
 # Limpia el directorio de distribución temporal
 clean:

@@ -45,11 +45,33 @@
           </div>
         </div>
 
-        <div class="header-actions">
+        <div class="header-nav">
+          <a
+            href="./index.html"
+            class="btn btn-secondary btn-nav-home"
+            title="Volver al generador de escandallos"
+            aria-label="Volver al generador de escandallos"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+              />
+            </svg>
+            <span class="btn-label-sm">Escandallos</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Cinta de acciones -->
+      <div class="action-ribbon">
+        <div class="action-ribbon-inner">
           <button
             id="btnImportJsonHeader"
             type="button"
-            class="btn btn-secondary"
+            class="btn btn-secondary btn-icon-amber"
             title="Importar menú semanal desde archivo JSON"
             aria-label="Importar archivo JSON"
           >
@@ -61,7 +83,7 @@
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
               />
             </svg>
-            <span class="btn-label-desktop">Importar</span>
+            <span>Importar</span>
           </button>
 
           <button
@@ -79,7 +101,7 @@
                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
               />
             </svg>
-            <span class="btn-label-desktop">Limpiar</span>
+            <span>Limpiar</span>
           </button>
 
           <div class="header-divider" aria-hidden="true"></div>
